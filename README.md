@@ -5,6 +5,8 @@ Implementation of the Simple Navigator project.
 The russian version of the task can be found in the repository.
 
 
+💡 [Tap here](https://new.oprosso.net/p/4cb31ec3f47a4596bc758ea1861fb624) **to leave your feedback on the project**. It's anonymous and will help our team make your educational experience better. We recommend completing the survey immediately after the project.
+
 ## Contents
 
 1. [Chapter I](#chapter-i) \
@@ -264,5 +266,3 @@ You need to find the shortest path that goes through all vertices of the graph a
 "Still, I don't see how your job has anything to do with a robot vacuum cleaner," Eve complained. "Where is Charlie? He used to come by at least a couple of times a week."
 
 "Charlie... is working. We've got a little problem, and your trail work is just what we need. Don't worry, when this is all over, our evening meetings will be back. We'll discuss everything then," Alice assured her reassuringly, but sadly. "Thank you for your time, I have to go. See you later!"
-
-💡 [Tap here](https://forms.yandex.ru/cloud/65f5934a068ff0d4d9fd4851/) **to leave your feedback on the project**. Our Team really tries to make your educational experience better.
