@@ -1,42 +1,84 @@
 #ifndef QUEUE_H
 #define QUEUE_H
 
-// #include <stdbool.h>
-
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-// Узел очереди
+/**
+ * @brief Узел очереди.
+ */
 typedef struct QueueNode {
-  int value;
-  struct QueueNode* next;
+  int value;              /**< Значение элемента */
+  struct QueueNode* next; /**< Указатель на следующий узел */
 } QueueNode;
 
-// Очередь
+/**
+ * @brief Структура очереди.
+ */
 typedef struct Queue {
-  QueueNode* front;
-  QueueNode* back;
+  QueueNode* front; /**< Указатель на первый элемент */
+  QueueNode* back; /**< Указатель на последний элемент */
 } Queue;
 
-// Создание пустой очереди
+/**
+ * @brief Создаёт пустую очередь.
+ *
+ * @return Указатель на созданную очередь.
+ */
 Queue* queue();
 
-// Добавление элемента в очередь
+/**
+ * @brief Добавляет элемент в конец очереди.
+ *
+ * @param queue Указатель на очередь.
+ * @param value Значение для добавления.
+ */
 void push(Queue* queue, int value);
 
-// Получение и удаление первого элемента очереди
+/**
+ * @brief Удаляет и возвращает первый элемент очереди.
+ *
+ * @param queue Указатель на очередь.
+ * @return Значение первого элемента.
+ *
+ * @warning Завершает программу, если очередь пуста.
+ */
 int pop(Queue* queue);
 
-// Получение первого элемента без удаления
+/**
+ * @brief Возвращает первый элемент очереди без удаления.
+ *
+ * @param queue Указатель на очередь.
+ * @return Значение первого элемента.
+ *
+ * @warning Завершает программу, если очередь пуста.
+ */
 int front(const Queue* queue);
 
-// Получение последнего элемента без удаления
+/**
+ * @brief Возвращает последний элемент очереди без удаления.
+ *
+ * @param queue Указатель на очередь.
+ * @return Значение последнего элемента.
+ *
+ * @warning Завершает программу, если очередь пуста.
+ */
 int back(const Queue* queue);
 
-// Проверка, пуста ли очередь
+/**
+ * @brief Проверяет, пуста ли очередь.
+ *
+ * @param queue Указатель на очередь.
+ * @return true, если очередь пуста, иначе false.
+ */
 bool empty(const Queue* queue);
 
-// Очистка и удаление очереди
+/**
+ * @brief Очищает очередь и освобождает память.
+ *
+ * @param queue Указатель на очередь.
+ */
 void destroy(Queue* queue);
 
 #endif  // QUEUE_H

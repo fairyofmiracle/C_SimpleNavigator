@@ -5,33 +5,69 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Узел стека
+/**
+ * @brief Узел стека.
+ */
 typedef struct StackNode {
-  int value;
-  struct StackNode* next;
+  int value;              /**< Значение элемента */
+  struct StackNode* next; /**< Указатель на следующий узел */
 } StackNode;
 
-// Стек
+/**
+ * @brief Структура стека.
+ */
 typedef struct Stack {
-  StackNode* top;
+  StackNode* top; /**< Указатель на вершину стека */
 } Stack;
 
-// Создание пустого стека
+/**
+ * @brief Создаёт пустой стек.
+ *
+ * @return Указатель на созданный стек.
+ */
 Stack* stack();
 
-// Добавление элемента в стек
+/**
+ * @brief Добавляет элемент на вершину стека.
+ *
+ * @param stack Указатель на стек.
+ * @param value Значение для добавления.
+ */
 void push(Stack* stack, int value);
 
-// Получение и удаление верхнего элемента стека
+/**
+ * @brief Удаляет и возвращает верхний элемент стека.
+ *
+ * @param stack Указатель на стек.
+ * @return Значение верхнего элемента.
+ *
+ * @warning Завершает программу, если стек пуст.
+ */
 int pop(Stack* stack);
 
-// Получение верхнего элемента без удаления
+/**
+ * @brief Возвращает верхний элемент стека без удаления.
+ *
+ * @param stack Указатель на стек.
+ * @return Значение верхнего элемента.
+ *
+ * @warning Завершает программу, если стек пуст.
+ */
 int top(const Stack* stack);
 
-// Проверка, пуст ли стек
+/**
+ * @brief Проверяет, пуст ли стек.
+ *
+ * @param stack Указатель на стек.
+ * @return true, если стек пуст, иначе false.
+ */
 bool empty(const Stack* stack);
 
-// Очистка и удаление стека
+/**
+ * @brief Очищает стек и освобождает память.
+ *
+ * @param stack Указатель на стек.
+ */
 void destroy(Stack* stack);
 
 #endif  // STACK_H

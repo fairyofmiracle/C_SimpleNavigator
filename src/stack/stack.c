@@ -1,6 +1,5 @@
 #include "stack.h"
 
-// Создание пустого стека
 Stack* stack() {
   Stack* stack = (Stack*)malloc(sizeof(Stack));
   if (!stack) {
@@ -11,7 +10,6 @@ Stack* stack() {
   return stack;
 }
 
-// Добавление элемента в стек
 void push(Stack* stack, int value) {
   StackNode* node = (StackNode*)malloc(sizeof(StackNode));
   if (!node) {
@@ -23,7 +21,6 @@ void push(Stack* stack, int value) {
   stack->top = node;
 }
 
-// Удаление и возвращение верхнего элемента стека
 int pop(Stack* stack) {
   if (empty(stack)) {
     fprintf(stderr, "Ошибка: попытка удалить элемент из пустого стека\n");
@@ -36,7 +33,6 @@ int pop(Stack* stack) {
   return value;
 }
 
-// Получение верхнего элемента без удаления
 int top(const Stack* stack) {
   if (empty(stack)) {
     fprintf(stderr, "Ошибка: попытка получить элемент из пустого стека\n");
@@ -45,10 +41,8 @@ int top(const Stack* stack) {
   return stack->top->value;
 }
 
-// Проверка, пуст ли стек
 bool empty(const Stack* stack) { return stack->top == NULL; }
 
-// Очистка и удаление стека
 void destroy(Stack* stack) {
   while (!empty(stack)) {
     pop(stack);

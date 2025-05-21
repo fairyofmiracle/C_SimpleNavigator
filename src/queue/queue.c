@@ -1,6 +1,5 @@
 #include "queue.h"
 
-// Создание пустой очереди
 Queue* queue() {
   Queue* queue = (Queue*)malloc(sizeof(Queue));
   if (!queue) {
@@ -12,7 +11,6 @@ Queue* queue() {
   return queue;
 }
 
-// Добавление элемента в очередь
 void push(Queue* queue, int value) {
   QueueNode* node = (QueueNode*)malloc(sizeof(QueueNode));
   if (!node) {
@@ -30,7 +28,6 @@ void push(Queue* queue, int value) {
   queue->back = node;
 }
 
-// Удаление и возвращение первого элемента очереди
 int pop(Queue* queue) {
   if (empty(queue)) {
     fprintf(stderr, "Ошибка: попытка удалить элемент из пустой очереди\n");
@@ -47,7 +44,6 @@ int pop(Queue* queue) {
   return value;
 }
 
-// Получение первого элемента без удаления
 int front(const Queue* queue) {
   if (empty(queue)) {
     fprintf(stderr, "Ошибка: попытка получить элемент из пустой очереди\n");
@@ -56,7 +52,6 @@ int front(const Queue* queue) {
   return queue->front->value;
 }
 
-// Получение последнего элемента без удаления
 int back(const Queue* queue) {
   if (empty(queue)) {
     fprintf(stderr,
@@ -66,10 +61,8 @@ int back(const Queue* queue) {
   return queue->back->value;
 }
 
-// Проверка, пуста ли очередь
 bool empty(const Queue* queue) { return queue->front == NULL; }
 
-// Очистка и удаление очереди
 void destroy(Queue* queue) {
   while (!empty(queue)) {
     pop(queue);
