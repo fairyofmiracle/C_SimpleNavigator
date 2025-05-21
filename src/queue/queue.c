@@ -1,9 +1,5 @@
 #include "queue.h"
 
-
-#include <stdio.h>
-#include <stdlib.h>
-
 // Создание пустой очереди
 Queue* queue() {
   Queue* queue = (Queue*)malloc(sizeof(Queue));
