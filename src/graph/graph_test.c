@@ -168,7 +168,7 @@ START_TEST(test_export_digraph_to_dot_not_open_f) {
 }
 END_TEST
 
-Suite* queue_suite(void) {
+Suite* graph_suite(void) {
   Suite* s = suite_create("Graph");
   TCase* tc_core = tcase_create("Core");
 
@@ -187,7 +187,7 @@ Suite* queue_suite(void) {
 
 int main(void) {
   int failed;
-  Suite* s = queue_suite();
+  Suite* s = graph_suite();
   SRunner* sr = srunner_create(s);
   srunner_run_all(sr, CK_NORMAL);
   failed = srunner_ntests_failed(sr);
