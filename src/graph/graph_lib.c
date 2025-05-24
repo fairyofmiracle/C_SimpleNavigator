@@ -4,92 +4,97 @@ static int is_digraph(const Graph *graph);
 static void save_digraph_to_dot(FILE *f, const Graph *graph);
 static void save_graph_to_dot(FILE *f, const Graph *graph);
 
-int load_graph_from_file(const char *filename, Graph *graph) {
-  if (filename == NULL || graph == NULL) {
-    fprintf(stderr, INCORRECT_PARAM);
-    return 1;
+Graph *load_graph_from_file(const char *filename) {
+  if (filename == NULL) {
+    fprintf(stderr, "Error: filename is NULL\n");
+    return NULL;
   }
-  int status = 0;
-  int size = 0;
+
   FILE *f = fopen(filename, "r");
-
   if (f == NULL) {
-    perror(filename);
-    return 1;
+    perror("Error opening file");
+    return NULL;
   }
 
-  if (fscanf(f, "%d", &size) != 1 || size < 0) {
-    fprintf(stderr, WRONG_F);
+  int size = 0;
+  if (fscanf(f, "%d", &size) != 1 || size <= 0) {
+    fprintf(stderr, "Error: invalid graph size\n");
     fclose(f);
-    return 1;
+    return NULL;
   }
 
-  status = create_graph(size, graph);
+  Graph *graph = create_graph(size);
+  if (graph == NULL) {
+    fclose(f);
+    return NULL;
+  }
 
-  for (int i = 0; i < size && !status; i++) {
-    for (int j = 0; j < size && !status; j++) {
-      if (fscanf(f, "%d", &(graph->matrix[i][j])) != 1 ||
+  for (int i = 0; i < size; i++) {
+    for (int j = 0; j < size; j++) {
+      if (fscanf(f, "%d", &graph->matrix[i][j]) != 1 ||
           graph->matrix[i][j] < 0) {
-        fprintf(stderr, WRONG_F);
+        fprintf(stderr, "Error: invalid matrix element at (%d,%d)\n", i, j);
+        fclose(f);
         free_graph(graph);
-        status = 1;
+        return NULL;
       }
     }
   }
 
   fclose(f);
-  return status;
+  return graph;
 }
 
-#define MEM_FALSE()                 \
-  {                                 \
-    if (graph->matrix[i] == NULL) { \
-      graph->size = i;              \
-      free_graph(graph);            \
-      errno = ENOMEM;               \
-      status = 1;                   \
-    }                               \
+Graph *create_graph(int size) {
+  if (size < 1) {
+    fprintf(stderr, "Error: siae less then 1\n");
+    return NULL;
   }
-int create_graph(int size, Graph *graph) {
-  int status = 0;
 
-  if (size < 1 || graph == NULL) {
-    fprintf(stderr, INCORRECT_PARAM);
-    return 1;
+  Graph *graph = (Graph *)calloc(1, sizeof(Graph));
+  if (graph == NULL) {
+    errno = ENOMEM;
+    return NULL;
   }
 
   graph->size = size;
   graph->matrix = (int **)calloc(size, sizeof(int *));
-
-  if (graph->matrix != NULL) {
-    for (int i = 0; i < size && !status; i++) {
-      graph->matrix[i] = (int *)calloc(size, sizeof(int));
-      MEM_FALSE()
-    }
-  } else {
+  if (graph->matrix == NULL) {
+    free(graph);
     errno = ENOMEM;
-    status = 1;
+    return NULL;
   }
 
-  return status;
+  for (int i = 0; i < size; i++) {
+    graph->matrix[i] = (int *)calloc(size, sizeof(int));
+    if (graph->matrix[i] == NULL) {
+      graph->size = 1;
+      free_graph(graph);
+      errno = ENOMEM;
+      return NULL;
+    }
+  }
+
+  return graph;
 }
 
 void free_graph(Graph *graph) {
   if (graph == NULL) return;
 
   if (graph->matrix != NULL) {
-    for (int i = 0; i < graph->size; i++) free(graph->matrix[i]);
+    for (int i = 0; i < graph->size; i++) {
+      if (graph->matrix[i] != NULL) free(graph->matrix[i]);
+    }
 
     free(graph->matrix);
-    graph->matrix = NULL;
   }
 
-  graph->size = 0;
+  free(graph);
 }
 
 int export_graph_to_dot(const char *filename, const Graph *graph) {
   if (graph == NULL || filename == NULL) {
-    fprintf(stderr, INCORRECT_PARAM);
+    fprintf(stderr, "Error: NULL pointer\n");
     return 1;
   }
   int status = 0;

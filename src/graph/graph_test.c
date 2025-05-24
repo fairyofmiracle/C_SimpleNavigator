@@ -34,19 +34,17 @@ START_TEST(test_load_graph_from_file) {
   fprintf(f, STR_GRAPH);
   fclose(f);
 
-  Graph graph;
-  int status = load_graph_from_file(NAME_F, &graph);
-  ck_assert_int_eq(status, 0);
-  ck_assert_int_eq(graph.size, SIZE);
+  Graph* graph = load_graph_from_file(NAME_F);
+  ck_assert_ptr_nonnull(graph->matrix);
+  ck_assert_ptr_nonnull(graph);
+  ck_assert_int_eq(graph->size, SIZE);
 
   for (int i = 0; i < SIZE; i++) {
     for (int j = 0; j < SIZE; j++) {
-      ck_assert_int_eq(graph.matrix[i][j], matrix[i][j]);
+      ck_assert_int_eq(graph->matrix[i][j], matrix[i][j]);
     }
   }
-  free_graph(&graph);
-  ck_assert_ptr_null(graph.matrix);
-  ck_assert_int_eq(graph.size, 0);
+  free_graph(graph);
 }
 END_TEST
 
@@ -54,42 +52,42 @@ END_TEST
 START_TEST(test_not_load_graph_from_file) {
   const char* file_name = "nondir/" NAME_F;
 
-  Graph graph;
-  int status = load_graph_from_file(file_name, &graph);
-  ck_assert_int_eq(status, 1);
+  Graph* graph = load_graph_from_file(file_name);
+  ck_assert_ptr_null(graph);
+}
+END_TEST
+
+// Передан нулевой указатель на строку.
+START_TEST(test_not_load_graph_from_file2) {
+  Graph* graph = load_graph_from_file((char*)NULL);
+  ck_assert_ptr_null(graph);
 }
 END_TEST
 
 // Некорректный формат данных.
 START_TEST(test_wrong_data_load_graph_from_file) {
-  Graph graph;
-
   // Размер не натуральное чилсо.
   FILE* f = fopen(NAME_F, "w");
   fprintf(f, WRONG_SIZE_STR_GRAPH);
   fclose(f);
-  int status = load_graph_from_file(NAME_F, &graph);
-  ck_assert_int_eq(status, 1);
+
+  Graph* graph = load_graph_from_file(NAME_F);
+  ck_assert_ptr_null(graph);
 
   // Веса не натуральные чилса.
   f = fopen(NAME_F, "w");
   fprintf(f, WRONG_STR_GRAPH);
   fclose(f);
 
-  status = load_graph_from_file(NAME_F, &graph);
-  ck_assert_int_eq(status, 1);
-
-  // Пустой указатель.
-  status = load_graph_from_file((char*)NULL, (Graph*)NULL);
-  ck_assert_int_eq(status, 1);
+  graph = load_graph_from_file(NAME_F);
+  ck_assert_ptr_null(graph);
 }
 END_TEST
 
 // Некорректные данные при выделении памяти для матрицы графа.
 START_TEST(test_create_graph_incorrect_param) {
-  Graph graph;
-  int status = create_graph(-4, &graph);
-  ck_assert_int_eq(status, 1);
+  Graph* graph = create_graph(-4);
+  ck_assert_ptr_null(graph);
 }
 END_TEST
 
@@ -99,11 +97,10 @@ START_TEST(test_export_graph_to_dot) {
   fprintf(f, STR_GRAPH);
   fclose(f);
 
-  Graph graph;
-  load_graph_from_file(NAME_F, &graph);
+  Graph* graph = load_graph_from_file(NAME_F);
 
-  int status = export_graph_to_dot(NAME_F_DOT, &graph);
-  free_graph(&graph);
+  int status = export_graph_to_dot(NAME_F_DOT, graph);
+  free_graph(graph);
   ck_assert_int_eq(status, 0);
 
   // Сравнение контрольных данных с данными записанными в файл
@@ -125,11 +122,10 @@ START_TEST(test_export_digraph_to_dot) {
   fprintf(f, STR_DIGRAPH);
   fclose(f);
 
-  Graph graph;
-  load_graph_from_file(NAME_F, &graph);
+  Graph* graph = load_graph_from_file(NAME_F);
 
-  int status = export_graph_to_dot(NAME_F_DOT, &graph);
-  free_graph(&graph);
+  int status = export_graph_to_dot(NAME_F_DOT, graph);
+  free_graph(graph);
   ck_assert_int_eq(status, 0);
 
   // Сравнение контрольных данных с данными записанными в файл
@@ -154,17 +150,12 @@ END_TEST
 
 // Невозможно открыть файл.
 START_TEST(test_export_digraph_to_dot_not_open_f) {
-  FILE* f = fopen(NAME_F, "w");
-  fprintf(f, STR_DIGRAPH);
-  fclose(f);
-
-  Graph graph;
-  load_graph_from_file(NAME_F, &graph);
-  free_graph(&graph);
+  Graph* graph = create_graph(SIZE);
 
   const char* wron_f = "blabla/" NAME_F_DOT;
-  int status = export_graph_to_dot(wron_f, &graph);
+  int status = export_graph_to_dot(wron_f, graph);
   ck_assert_int_eq(status, 1);
+  free_graph(graph);
 }
 END_TEST
 
@@ -174,6 +165,7 @@ Suite* graph_suite(void) {
 
   tcase_add_test(tc_core, test_load_graph_from_file);
   tcase_add_test(tc_core, test_not_load_graph_from_file);
+  tcase_add_test(tc_core, test_not_load_graph_from_file2);
   tcase_add_test(tc_core, test_wrong_data_load_graph_from_file);
   tcase_add_test(tc_core, test_create_graph_incorrect_param);
   tcase_add_test(tc_core, test_export_graph_to_dot);
