@@ -6,48 +6,35 @@ GCOV_FLAGS = --coverage
 AR = ar
 ARFLAGS = rcs
 CHECK_LIBS = -lcheck -lm -lsubunit
-SRC = stack.c
-OBJ = stack.o
 
 LIB_NAME = s21_stack.a
-HEADER = stack.h
+LIB_TEST_NAME = s21_stack_test.a
 
-
-all: $(LIB_NAME)
-
-$(LIB_NAME): $(OBJ)
-	$(AR) $(ARFLAGS) $(LIB_NAME) $(OBJ)
-	rm -f $(OBJ)
+LIB_F = stack.c
+TEST_F = test.c
 
 build: $(LIB_NAME)
 
-queue.o: queue.c $(HEADER)
-	$(CC) $(CFLAGS) -c queue.c
+$(LIB_NAME):
+	$(CC) -c $(LIB_F) $(CFLAGS)
+	$(AR) $(ARFLAGS) $(LIB_NAME) *.o
+	rm -f *.o
 
+$(LIB_TEST_NAME):
+	$(CC) -c $(LIB_F) $(CFLAGS) $(GCOV_FLAGS)
+	$(AR) $(ARFLAGS) $(LIB_TEST_NAME) *.o
+	rm -f *.o
 
-test: clean $(LIB_NAME) test.c
-	$(CC) $(CFLAGS) -o test test.c -L. -l:$(LIB_NAME) $(CHECK_LIBS)
+test: $(LIB_TEST_NAME)
+	$(CC) $(CFLAGS) -c $(TEST_F)
+	$(CC) $(CFLAGS) -o test *.o -L. -l:$(LIB_TEST_NAME) $(CHECK_LIBS) $(GCOV_FLAGS)
 	./test
-
-gcov_report: clean $(SRC) test.c
-	$(CC) $(CFLAGS) $(GCOV_FLAGS) -c $(SRC)
-	$(AR) $(ARFLAGS) $(LIB_NAME) $(OBJ)
-	$(CC) $(CFLAGS) $(GCOV_FLAGS) -o test test.c -L. -l:$(LIB_NAME) $(CHECK_LIBS)
-	./test
-	lcov --capture --directory . --output-file coverage.info
-	genhtml coverage.info --output-directory coverage_report
-	rm -f $(OBJ) *.gcno *.gcda coverage.info
-	@echo "Coverage report generated in coverage_report/index.html"
-
-
 
 valgrind_test: test
-	valgrind --tool=memcheck --leak-check=yes ./test
+	valgrind --tool=memcheck --leak-check=yes --quiet ./test
 
 cppcheck:
-	cppcheck --enable=all --suppress=missingIncludeSystem $(SRC) test.c
-
+	cppcheck --enable=all --suppress=missingIncludeSystem *.c
 
 clean:
-	rm -f $(LIB_NAME) test *.gcno *.gcda *.o coverage.info
-	rm -rf coverage_report
+	rm -f $(LIB_NAME) $(LIB_TEST_NAME) test *.gcno *.gcda *.o coverage.info

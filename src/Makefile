@@ -11,30 +11,29 @@ ALGORITHM_DIR = algorithm
 CLI_DIR = cli
 
 
-.PHONY: all clean style check_style gcov_report test
+.PHONY: all clean style check_style gcov_report test get_gcov
 
-all:
+all: $(GRAPH_TARGET) $(ALGORITHM_TARGET) $(CLI_TARGET)
 
 $(GRAPH_TARGET):
-	@$(MAKE) -s -C $(GRAPH_DIR) $(GRAPH_TARGET)
+	@$(MAKE) -s -C $(GRAPH_DIR) build
 
 $(ALGORITHM_TARGET):
-	@$(MAKE) -s -C $(QUEUE_DIR) $(QUEUE_TARGET)
-	@$(MAKE) -s -C $(STACK_DIR) $(STACK_TARGET)
-	# @$(MAKE) -s -C $(ALGORITHM_DIR) $(ALGORITHM_TARGET)
+	@$(MAKE) -s -C $(QUEUE_DIR) build
+	@$(MAKE) -s -C $(STACK_DIR) build
+	# @$(MAKE) -s -C $(ALGORITHM_DIR) build
 
 $(CLI_TARGET):
 	@$(MAKE) -s -C $(CLI_DIR) $(CLI_TARGET)
 
 
-#???
 run_cli: $(CLI_DIR)/$(CLI_MAZE)
 	@./$(BUILD_DIR)/$(CLI_MAZE)
 
 test:
 	@$(MAKE) -s -C $(GRAPH_DIR) test
-	# @$(MAKE) -s -C $(QUEUE_DIR) test
-	# @$(MAKE) -s -C $(STACK_DIR) test
+	@$(MAKE) -s -C $(QUEUE_DIR) test
+	@$(MAKE) -s -C $(STACK_DIR) test
 	# @$(MAKE) -s -C $(ALGORITHM_DIR) test
 
 gcov_report: test
@@ -47,16 +46,16 @@ gcov_report: test
 
 clean:
 	@$(MAKE) -s -C $(GRAPH_DIR) clean
-	# @$(MAKE) -s -C $(QUEUE_DIR) clean
-	# @$(MAKE) -s -C $(STACK_DIR) clean
+	@$(MAKE) -s -C $(QUEUE_DIR) clean
+	@$(MAKE) -s -C $(STACK_DIR) clean
 	# @$(MAKE) -s -C $(ALGORITHM_DIR) clean
 	# @$(MAKE) -s -C $(CLI_DIR) clean
 	@rm -rf coverage
 
 valgrind_test: $(TEST_TARGET)
 	@$(MAKE) -s -C $(GRAPH_DIR) valgrind_test
-	# @$(MAKE) -s -C $(QUEUE_DIR) valgrind_test
-	# @$(MAKE) -s -C $(STACK_DIR) valgrind_test
+	@$(MAKE) -s -C $(QUEUE_DIR) valgrind_test
+	@$(MAKE) -s -C $(STACK_DIR) valgrind_test
 	# @$(MAKE) -s -C $(ALGORITHM_DIR) valgrind_test
 
 my_cppcheck_all:
