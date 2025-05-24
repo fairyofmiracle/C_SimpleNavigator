@@ -49,5 +49,10 @@ int main(void) {
   srunner_run_all(sr, CK_NORMAL);
   failed = srunner_ntests_failed(sr);
   srunner_free(sr);
+
+  const char* red = "\033[1;91m";
+  const char* green = "\033[1;32m";
+  printf("=========%s FAILED \033[0m: %d =========\n", failed ? red : green,
+         failed);
   return (failed == 0) ? 0 : 1;
 }
