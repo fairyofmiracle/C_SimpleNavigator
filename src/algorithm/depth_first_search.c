@@ -2,9 +2,11 @@
 #include "graph_algorithms.h"
 
 int* depth_first_search(Graph* graph, int start_vertex) {
+  if (!graph) return NULL;
+
   int size_graph = get_size_graph(graph);
 
-  if (!graph || start_vertex < 0 || start_vertex >= size_graph) return NULL;
+  if (start_vertex < 0 || start_vertex >= size_graph) return NULL;
 
   int* visited = calloc(size_graph, sizeof(int));
   int* result = calloc(size_graph, sizeof(int));
