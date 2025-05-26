@@ -1,0 +1,23 @@
+stages:
+  - notify
+
+send_telegram_notification:
+  stage: notify
+  only:
+    - develop
+  script:
+    - |
+      MESSAGE="📌 *Новый push в репозиторий*: ${CI_PROJECT_NAME}
+      \n*Автор*: ${GITLAB_USER_NAME}
+      \n*Коммит*: [${CI_COMMIT_SHORT_SHA}](${CI_PROJECT_URL}/-/commit/${CI_COMMIT_SHA})
+
+      curl -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "chat_id": "'"${TELEGRAM_CHAT_ID}"'",
+        "text": "'"${MESSAGE}"'",
+        "parse_mode": "Markdown",
+        "disable_web_page_preview": true
+      }'
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"  # Только при пуше (не при MR и т.д.)
