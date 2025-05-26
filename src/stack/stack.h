@@ -25,7 +25,7 @@ typedef struct Stack {
  *
  * @return Указатель на созданный стек.
  */
-Stack* stack();
+Stack* stack_create();
 
 /**
  * @brief Добавляет элемент на вершину стека.
@@ -33,7 +33,7 @@ Stack* stack();
  * @param stack Указатель на стек.
  * @param value Значение для добавления.
  */
-void push(Stack* stack, int value);
+void push_stack(Stack* stack, int value);
 
 /**
  * @brief Удаляет и возвращает верхний элемент стека.
@@ -43,7 +43,7 @@ void push(Stack* stack, int value);
  *
  * @warning Завершает программу, если стек пуст.
  */
-int pop(Stack* stack);
+int pop_stack(Stack* stack);
 
 /**
  * @brief Возвращает верхний элемент стека без удаления.
@@ -53,7 +53,7 @@ int pop(Stack* stack);
  *
  * @warning Завершает программу, если стек пуст.
  */
-int top(const Stack* stack);
+int top_stack(const Stack* stack);
 
 /**
  * @brief Проверяет, пуст ли стек.
@@ -61,13 +61,13 @@ int top(const Stack* stack);
  * @param stack Указатель на стек.
  * @return true, если стек пуст, иначе false.
  */
-bool empty(const Stack* stack);
+bool empty_stack(const Stack* stack);
 
 /**
  * @brief Очищает стек и освобождает память.
  *
  * @param stack Указатель на стек.
  */
-void destroy(Stack* stack);
+void destroy_stack(Stack* stack);
 
 #endif  // STACK_H

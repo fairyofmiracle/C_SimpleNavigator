@@ -25,7 +25,7 @@ START_TEST(test_depth_first_search_basic) {
   ck_assert_ptr_nonnull(dfs_result);
 
   int expected[] = EXPECTED_DFS_ORDER;
-  for (int i = 0; i < graph->size; ++i) {
+  for (int i = 0; i < get_size_graph(graph); ++i) {
     ck_assert_int_eq(dfs_result[i], expected[i]);
   }
 
@@ -46,7 +46,7 @@ START_TEST(test_dfs_directed_graph) {
   ck_assert_ptr_nonnull(dfs_result);
 
   int expected[] = EXPECTED_DFS_DIGRAPH_ORDER;
-  for (int i = 0; i < graph->size; ++i) {
+  for (int i = 0; i < get_size_graph(graph); ++i) {
     ck_assert_int_eq(dfs_result[i], expected[i]);
   }
 
@@ -95,8 +95,8 @@ START_TEST(test_dfs_invalid_input) {
 END_TEST
 
 Suite* test_depth_first_search(void) {
-  Suite* s = suite_create("\033[35mdepth_first_search_basic\033[0m");
-  TCase* tc = tcase_create("depth_first_search_basic");
+  Suite* s = suite_create("\033[35mdepth_first_search\033[0m");
+  TCase* tc = tcase_create("depth_first_search");
 
   tcase_add_test(tc, test_depth_first_search_basic);
   tcase_add_test(tc, test_dfs_directed_graph);

@@ -1,6 +1,19 @@
 #include "../stack/stack.h"
 #include "graph_algorithms.h"
 
+/**
+ * @brief Нерекурсивный обход графа в глубину (DFS), начиная с указанной
+ * вершины.
+ *
+ * @param graph Указатель на граф.
+ * @param start_vertex Индекс начальной вершины (от 0 до size - 1).
+ * @return Указатель на массив, содержащий вершины в порядке обхода.
+ *         Размер массива равен количеству вершин графа.
+ *         В случае ошибки возвращает NULL.
+ *
+ * @note Память под возвращаемый массив выделяется динамически.
+ *       После использования её необходимо освободить вручную.
+ */
 int* depth_first_search(Graph* graph, int start_vertex) {
   if (!graph) return NULL;
 
@@ -16,14 +29,14 @@ int* depth_first_search(Graph* graph, int start_vertex) {
     return NULL;
   }
 
-  Stack* s = stack();
-  push(s, start_vertex);
+  Stack* s = stack_create();
+  push_stack(s, start_vertex);
   int index = 0;
 
   const int** matrix = get_matrix_graph(graph);
 
-  while (!empty(s)) {
-    int v = pop(s);
+  while (!empty_stack(s)) {
+    int v = pop_stack(s);
 
     if (!visited[v]) {
       visited[v] = 1;
@@ -32,13 +45,13 @@ int* depth_first_search(Graph* graph, int start_vertex) {
       // Добавляем соседей в стек в обратном порядке
       for (int i = size_graph - 1; i >= 0; i--) {
         if (matrix[v][i] > 0 && !visited[i]) {
-          push(s, i);
+          push_stack(s, i);
         }
       }
     }
   }
 
-  destroy(s);
+  destroy_stack(s);
   free(visited);
 
   return result;  // result содержит size_graph элементов

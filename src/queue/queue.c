@@ -1,6 +1,6 @@
 #include "queue.h"
 
-Queue* queue() {
+Queue* queue_create() {
   Queue* queue = (Queue*)malloc(sizeof(Queue));
   if (!queue) {
     fprintf(stderr, "Ошибка: не удалось выделить память под очередь\n");
@@ -11,7 +11,7 @@ Queue* queue() {
   return queue;
 }
 
-void push(Queue* queue, int value) {
+void push_queue(Queue* queue, int value) {
   QueueNode* node = (QueueNode*)malloc(sizeof(QueueNode));
   if (!node) {
     fprintf(stderr, "Ошибка: не удалось выделить память под элемент очереди\n");
@@ -28,8 +28,8 @@ void push(Queue* queue, int value) {
   queue->back = node;
 }
 
-int pop(Queue* queue) {
-  if (empty(queue)) {
+int pop_queue(Queue* queue) {
+  if (empty_queue(queue)) {
     fprintf(stderr, "Ошибка: попытка удалить элемент из пустой очереди\n");
     exit(EXIT_FAILURE);
   }
@@ -44,16 +44,16 @@ int pop(Queue* queue) {
   return value;
 }
 
-int front(const Queue* queue) {
-  if (empty(queue)) {
+int front_queue(const Queue* queue) {
+  if (empty_queue(queue)) {
     fprintf(stderr, "Ошибка: попытка получить элемент из пустой очереди\n");
     exit(EXIT_FAILURE);
   }
   return queue->front->value;
 }
 
-int back(const Queue* queue) {
-  if (empty(queue)) {
+int back_queue(const Queue* queue) {
+  if (empty_queue(queue)) {
     fprintf(stderr,
             "Ошибка: попытка получить последний элемент из пустой очереди\n");
     exit(EXIT_FAILURE);
@@ -61,11 +61,11 @@ int back(const Queue* queue) {
   return queue->back->value;
 }
 
-bool empty(const Queue* queue) { return queue->front == NULL; }
+bool empty_queue(const Queue* queue) { return queue->front == NULL; }
 
-void destroy(Queue* queue) {
-  while (!empty(queue)) {
-    pop(queue);
+void destroy_queue(Queue* queue) {
+  while (!empty_queue(queue)) {
+    pop_queue(queue);
   }
   free(queue);
 }

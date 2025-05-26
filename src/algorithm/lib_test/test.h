@@ -6,7 +6,7 @@
 #include "../../graph/graph.h"
 #include "../graph_algorithms.h"
 
-Suite *test_depth_first_search(void);
-// Suite *test_someting2(void);
+Suite* test_depth_first_search(void);
+Suite* test_breadth_first_search(void);
 
 #endif

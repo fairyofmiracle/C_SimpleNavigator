@@ -2,7 +2,8 @@
 
 int main() {
   int failed = 0;
-  Suite *algorinhm_tests[] = {test_depth_first_search(), NULL};
+  Suite *algorinhm_tests[] = {test_depth_first_search(),
+                              test_breadth_first_search(), NULL};
 
   for (int i = 0; algorinhm_tests[i] != NULL; i++) {
     SRunner *sr = srunner_create(algorinhm_tests[i]);

@@ -26,7 +26,7 @@ typedef struct Queue {
  *
  * @return Указатель на созданную очередь.
  */
-Queue* queue();
+Queue* queue_create();
 
 /**
  * @brief Добавляет элемент в конец очереди.
@@ -34,7 +34,7 @@ Queue* queue();
  * @param queue Указатель на очередь.
  * @param value Значение для добавления.
  */
-void push(Queue* queue, int value);
+void push_queue(Queue* queue, int value);
 
 /**
  * @brief Удаляет и возвращает первый элемент очереди.
@@ -44,7 +44,7 @@ void push(Queue* queue, int value);
  *
  * @warning Завершает программу, если очередь пуста.
  */
-int pop(Queue* queue);
+int pop_queue(Queue* queue);
 
 /**
  * @brief Возвращает первый элемент очереди без удаления.
@@ -54,7 +54,7 @@ int pop(Queue* queue);
  *
  * @warning Завершает программу, если очередь пуста.
  */
-int front(const Queue* queue);
+int front_queue(const Queue* queue);
 
 /**
  * @brief Возвращает последний элемент очереди без удаления.
@@ -64,7 +64,7 @@ int front(const Queue* queue);
  *
  * @warning Завершает программу, если очередь пуста.
  */
-int back(const Queue* queue);
+int back_queue(const Queue* queue);
 
 /**
  * @brief Проверяет, пуста ли очередь.
@@ -72,13 +72,13 @@ int back(const Queue* queue);
  * @param queue Указатель на очередь.
  * @return true, если очередь пуста, иначе false.
  */
-bool empty(const Queue* queue);
+bool empty_queue(const Queue* queue);
 
 /**
  * @brief Очищает очередь и освобождает память.
  *
  * @param queue Указатель на очередь.
  */
-void destroy(Queue* queue);
+void destroy_queue(Queue* queue);
 
 #endif  // QUEUE_H
