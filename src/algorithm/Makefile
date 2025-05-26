@@ -1,4 +1,4 @@
-.PHONY: all clean s21_stack.a build test gcov_report
+.PHONY: all clean s21_graph_algorithms.a s21_graph_algorithms_test.a build test gcov_report
 
 CC = gcc
 CFLAGS = -Wall -Werror -Wextra -std=c11 -pedantic
@@ -7,14 +7,16 @@ AR = ar
 ARFLAGS = rcs
 CHECK_LIBS = -lcheck -lm -lsubunit
 
-LIB_NAME = s21_queue.a
-LIB_TEST_NAME = s21_stack_queue.a
+LIB_NAME = s21_graph_algorithms.a
+LIB_TEST_NAME = s21_graph_algorithms_test.a
+
+EXTRA_LIBS = -l:../stack/s21_stack_test.a -l:../graph/s21_graph.a
 
 LIB_DIR = code
-TEST_DIR = test
+TEST_DIR = lib_test
 # BUILD_DIR = build
 
-LIB_F = $(wildcard $(LIB_DIR)/*.c)
+LIB_F = depth_first_search.c
 TEST_F = $(wildcard $(TEST_DIR)/*.c)
 
 
@@ -32,7 +34,8 @@ $(LIB_TEST_NAME):
 
 test: $(LIB_TEST_NAME)
 	$(CC) $(CFLAGS) -c $(TEST_F)
-	$(CC) $(CFLAGS) -o test *.o -L. -l:$(LIB_TEST_NAME) $(CHECK_LIBS) $(GCOV_FLAGS)
+	$(CC) $(CFLAGS) -o test *.o -L. -l:$(LIB_TEST_NAME) $(EXTRA_LIBS) $(CHECK_LIBS) $(GCOV_FLAGS)
+	rm *.o
 	./test
 
 valgrind_test: test
@@ -42,4 +45,4 @@ cppcheck:
 	cppcheck --enable=all --suppress=missingIncludeSystem *.c
 
 clean:
-	rm -f $(LIB_NAME) $(LIB_TEST_NAME) test *.gcno *.gcda *.o coverage.info
+	rm -f $(LIB_NAME) $(LIB_TEST_NAME) test *.gcno *.gcda *.o coverage.info lib_test/dfs_graph.txt

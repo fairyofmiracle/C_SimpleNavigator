@@ -34,7 +34,7 @@ test:
 	@$(MAKE) -s -C $(GRAPH_DIR) test
 	@$(MAKE) -s -C $(QUEUE_DIR) test
 	@$(MAKE) -s -C $(STACK_DIR) test
-	# @$(MAKE) -s -C $(ALGORITHM_DIR) test
+	@$(MAKE) -s -C $(ALGORITHM_DIR) test
 
 gcov_report: test
 	@mkdir -p coverage
@@ -48,7 +48,7 @@ clean:
 	@$(MAKE) -s -C $(GRAPH_DIR) clean
 	@$(MAKE) -s -C $(QUEUE_DIR) clean
 	@$(MAKE) -s -C $(STACK_DIR) clean
-	# @$(MAKE) -s -C $(ALGORITHM_DIR) clean
+	@$(MAKE) -s -C $(ALGORITHM_DIR) clean
 	# @$(MAKE) -s -C $(CLI_DIR) clean
 	@rm -rf coverage
 
@@ -56,16 +56,16 @@ valgrind_test: $(TEST_TARGET)
 	@$(MAKE) -s -C $(GRAPH_DIR) valgrind_test
 	@$(MAKE) -s -C $(QUEUE_DIR) valgrind_test
 	@$(MAKE) -s -C $(STACK_DIR) valgrind_test
-	# @$(MAKE) -s -C $(ALGORITHM_DIR) valgrind_test
+	@$(MAKE) -s -C $(ALGORITHM_DIR) valgrind_test
 
 my_cppcheck_all:
 	@cppcheck --enable=all --suppress=missingIncludeSystem .
 
 style:
-	@find . -name "*.cpp" -exec clang-format -i {} +
+	@find . -name "*.c" -exec clang-format -i {} +
 	@find . -name "*.h" -exec clang-format -i {} +
 
 style_check:
-	@find . -name "*.cpp" -exec clang-format -n {} +
+	@find . -name "*.c" -exec clang-format -n {} +
 	@find . -name "*.h" -exec clang-format -n {} +
 

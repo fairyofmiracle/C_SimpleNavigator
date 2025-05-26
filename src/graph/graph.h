@@ -51,4 +51,35 @@ Graph *create_graph(int size);
  */
 void free_graph(Graph *graph);
 
+/**
+ * @brief Возвращает количество вершин графа
+ *
+ * @param graph Указатель на граф.
+ */
+int get_size_graph(const Graph *graph);
+
+/**
+ * @brief Возвращает матрицу смежности
+ *
+ * @param graph Указатель на граф.
+ */
+const int **get_matrix_graph(const Graph *graph);
+
+/**
+ * @brief Возвращает матрицу
+ *
+ * @param size Размер матрицы.
+ * @return При успешном выделении памяти указатель на созданную матрицу, иначе
+ * NULL.
+ */
+int **create_matrix(int size);
+
+/**
+ * @brief Освобождение выделеной памяти для матрицы
+ *
+ * @param mat Указатель на матрицу.
+ * @param size Размер матрицы.
+ */
+void remove_matrix(int **mat, int size);
+
 #endif

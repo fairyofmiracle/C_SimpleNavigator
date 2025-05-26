@@ -12,7 +12,10 @@
 	1 -- 2 [label=3];\n\
 	1 -- 3 [label=4];\n\
 }"
-#define GRAPH {{0, 2, 0, 0}, {2, 0, 3, 4}, {0, 3, 0, 0}, {0, 4, 0, 0}}
+#define GRAPH                                                \
+  {                                                          \
+    {0, 2, 0, 0}, {2, 0, 3, 4}, {0, 3, 0, 0}, { 0, 4, 0, 0 } \
+  }
 
 #define STR_DIGRAPH "4\n0 2 0 0\n0 0 3 4\n0 0 0 0\n0 0 0 0\n"
 #define STR_DIGRAPH_DOT \
@@ -22,13 +25,17 @@
 	1 -> 3 [label=4];\n\
 }"
 
-
-#define DIGRAPH {{0, 2, 0, 0}, {0, 0, 3, 4}, {0, 0, 0, 0}, {0, 0, 0, 0}}
+#define DIGRAPH                                              \
+  {                                                          \
+    {0, 2, 0, 0}, {0, 0, 3, 4}, {0, 0, 0, 0}, { 0, 0, 0, 0 } \
+  }
 
 #define WRONG_SIZE_STR_GRAPH "-4\n0 2 0 0\n2 0 3 4\n0 3 0 0\n0 4 1 0\n"
 #define WRONG_STR_GRAPH "4\n0 -2 0 0\n2 0 3 4\n0 3 0 0\n0 4 0 0\n"
-#define WRONG_GRAPH {{0, -2, 0, 0}, {2, 0, 3, 4}, {0, 3, 0, 0}, {0, 4, 0, 0}}
-
+#define WRONG_GRAPH                                           \
+  {                                                           \
+    {0, -2, 0, 0}, {2, 0, 3, 4}, {0, 3, 0, 0}, { 0, 4, 0, 0 } \
+  }
 
 #define STR_GRAPH_CUSTOM "4\n0 1 3 0\n1 0 2 0\n3 2 0 4\n0 0 4 0\n"
 #define STR_GRAPH_CUSTOM_DOT \
@@ -229,7 +236,6 @@ START_TEST(test_export_digraph_with_weights) {
   free(buf);
 }
 END_TEST
-
 
 Suite* graph_suite(void) {
   Suite* s = suite_create("Graph");

@@ -8,7 +8,7 @@ ARFLAGS = rcs
 CHECK_LIBS = -lcheck -lm -lsubunit
 
 LIB_NAME = s21_queue.a
-LIB_TEST_NAME = s21_stack_queue.a
+LIB_TEST_NAME = s21_queue_test.a
 
 LIB_F = queue.c
 TEST_F = test.c

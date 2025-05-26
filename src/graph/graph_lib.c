@@ -58,21 +58,11 @@ Graph *create_graph(int size) {
   }
 
   graph->size = size;
-  graph->matrix = (int **)calloc(size, sizeof(int *));
+  graph->matrix = create_matrix(graph->size);
   if (graph->matrix == NULL) {
     free(graph);
     errno = ENOMEM;
     return NULL;
-  }
-
-  for (int i = 0; i < size; i++) {
-    graph->matrix[i] = (int *)calloc(size, sizeof(int));
-    if (graph->matrix[i] == NULL) {
-      graph->size = 1;
-      free_graph(graph);
-      errno = ENOMEM;
-      return NULL;
-    }
   }
 
   return graph;
@@ -80,14 +70,7 @@ Graph *create_graph(int size) {
 
 void free_graph(Graph *graph) {
   if (graph == NULL) return;
-
-  if (graph->matrix != NULL) {
-    for (int i = 0; i < graph->size; i++) {
-      if (graph->matrix[i] != NULL) free(graph->matrix[i]);
-    }
-
-    free(graph->matrix);
-  }
+  remove_matrix(graph->matrix, graph->size);
 
   free(graph);
 }
@@ -164,4 +147,43 @@ static void save_digraph_to_dot(FILE *f, const Graph *graph) {
     }
   }
   fprintf(f, "}\n");
+}
+
+int get_size_graph(const Graph *graph) { return graph->size; }
+
+const int **get_matrix_graph(const Graph *graph) {
+  return (const int **)graph->matrix;
+}
+
+int **create_matrix(int size) {
+  if (size < 1) {
+    return NULL;
+  }
+
+  int **matrix = (int **)malloc(size * sizeof(int *));
+  if (matrix == NULL) {
+    return NULL;
+  }
+
+  for (int i = 0; i < size; i++) {
+    matrix[i] = (int *)calloc(size, sizeof(int));
+    if (matrix[i] == NULL) {
+      for (int j = 0; j < i; j++) {
+        free(matrix[j]);
+      }
+      free(matrix);
+      matrix = NULL;
+      return NULL;
+    }
+  }
+  return matrix;
+}
+
+void remove_matrix(int **mat, int size) {
+  if (mat != NULL) {
+    for (int i = 0; i < size; i++) {
+      free(mat[i]);
+    }
+    free(mat);
+  }
 }
