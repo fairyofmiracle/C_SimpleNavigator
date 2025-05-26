@@ -147,7 +147,7 @@ static void save_graph_to_dot(FILE *f, const Graph *graph) {
       if (graph->matrix[i][j] != 0) {
         get_name_vertex(name1, i);
         get_name_vertex(name2, j);
-        fprintf(f, "\t%s -> %s [label=%d];\n", name1, name2,
+        fprintf(f, "\t%s -- %s [label=%d];\n", name1, name2,
                 graph->matrix[i][j]);
       }
     }
