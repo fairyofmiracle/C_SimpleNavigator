@@ -28,6 +28,7 @@ $(LIB_TEST_NAME):
 test: $(LIB_TEST_NAME)
 	$(CC) $(CFLAGS) -c $(TEST_F)
 	$(CC) $(CFLAGS) -o test *.o -L. -l:$(LIB_TEST_NAME) $(CHECK_LIBS) $(GCOV_FLAGS)
+	rm *.o
 	./test
 
 valgrind_test: test
