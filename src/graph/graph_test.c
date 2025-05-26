@@ -8,9 +8,9 @@
 #define STR_GRAPH "4\n0 2 0 0\n2 0 3 4\n0 3 0 0\n0 4 0 0\n"
 #define STR_GRAPH_DOT \
   "graph graphname {\n\
-	0 -- 1 [label=2];\n\
-	1 -- 2 [label=3];\n\
-	1 -- 3 [label=4];\n\
+	a -- b [label=2];\n\
+	b -- c [label=3];\n\
+	b -- d [label=4];\n\
 }"
 #define GRAPH                                                \
   {                                                          \
@@ -20,9 +20,9 @@
 #define STR_DIGRAPH "4\n0 2 0 0\n0 0 3 4\n0 0 0 0\n0 0 0 0\n"
 #define STR_DIGRAPH_DOT \
   "digraph graphname {\n\
-	0 -> 1 [label=2];\n\
-	1 -> 2 [label=3];\n\
-	1 -> 3 [label=4];\n\
+	a -> b [label=2];\n\
+	b -> c [label=3];\n\
+	b -> d [label=4];\n\
 }"
 
 #define DIGRAPH                                              \
@@ -40,19 +40,19 @@
 #define STR_GRAPH_CUSTOM "4\n0 1 3 0\n1 0 2 0\n3 2 0 4\n0 0 4 0\n"
 #define STR_GRAPH_CUSTOM_DOT \
   "graph graphname {\n\
-	0 -- 1 [label=1];\n\
-	0 -- 2 [label=3];\n\
-	1 -- 2 [label=2];\n\
-	2 -- 3 [label=4];\n\
+	a -- b [label=1];\n\
+	a -- c [label=3];\n\
+	b -- c [label=2];\n\
+	c -- d [label=4];\n\
 }"
 
 #define STR_DIGRAPH_CUSTOM "4\n0 5 0 0\n0 0 6 0\n7 0 0 8\n0 0 0 0\n"
 #define STR_DIGRAPH_CUSTOM_DOT \
   "digraph graphname {\n\
-	0 -> 1 [label=5];\n\
-	1 -> 2 [label=6];\n\
-	2 -> 0 [label=7];\n\
-	2 -> 3 [label=8];\n\
+	a -> b [label=5];\n\
+	b -> c [label=6];\n\
+	c -> a [label=7];\n\
+	c -> d [label=8];\n\
 }"
 
 // Проверка корректной инициализации гарфа из файла.
@@ -132,14 +132,14 @@ START_TEST(test_export_graph_to_dot) {
   ck_assert_int_eq(status, 0);
 
   // Сравнение контрольных данных с данными записанными в файл
-  const char* s_ddot = STR_GRAPH_DOT;
-  int size_str = strlen(s_ddot);
+  const char* expected = STR_GRAPH_DOT;
+  int size_str = strlen(expected);
   char* buff = calloc(size_str + 1, sizeof(char));
   f = fopen(NAME_F_DOT, "r");
   int size_f = fread(buff, 1, size_str, f);
   fclose(f);
   ck_assert_int_eq(size_str, size_f);
-  ck_assert_int_eq(strcmp(s_ddot, buff), 0);
+  ck_assert_str_eq(expected, buff);
   free(buff);
 }
 END_TEST
