@@ -21,11 +21,32 @@
 	1 -> 2 [label=3];\n\
 	1 -> 3 [label=4];\n\
 }"
+
+
 #define DIGRAPH {{0, 2, 0, 0}, {0, 0, 3, 4}, {0, 0, 0, 0}, {0, 0, 0, 0}}
 
 #define WRONG_SIZE_STR_GRAPH "-4\n0 2 0 0\n2 0 3 4\n0 3 0 0\n0 4 1 0\n"
 #define WRONG_STR_GRAPH "4\n0 -2 0 0\n2 0 3 4\n0 3 0 0\n0 4 0 0\n"
 #define WRONG_GRAPH {{0, -2, 0, 0}, {2, 0, 3, 4}, {0, 3, 0, 0}, {0, 4, 0, 0}}
+
+
+#define STR_GRAPH_CUSTOM "4\n0 1 3 0\n1 0 2 0\n3 2 0 4\n0 0 4 0\n"
+#define STR_GRAPH_CUSTOM_DOT \
+  "graph graphname {\n\
+	0 -- 1 [label=1];\n\
+	0 -- 2 [label=3];\n\
+	1 -- 2 [label=2];\n\
+	2 -- 3 [label=4];\n\
+}"
+
+#define STR_DIGRAPH_CUSTOM "4\n0 5 0 0\n0 0 6 0\n7 0 0 8\n0 0 0 0\n"
+#define STR_DIGRAPH_CUSTOM_DOT \
+  "digraph graphname {\n\
+	0 -> 1 [label=5];\n\
+	1 -> 2 [label=6];\n\
+	2 -> 0 [label=7];\n\
+	2 -> 3 [label=8];\n\
+}"
 
 // Проверка корректной инициализации гарфа из файла.
 START_TEST(test_load_graph_from_file) {
@@ -159,6 +180,57 @@ START_TEST(test_export_digraph_to_dot_not_open_f) {
 }
 END_TEST
 
+START_TEST(test_export_graph_with_weights) {
+  FILE* f = fopen(NAME_F, "w");
+  fprintf(f, STR_GRAPH_CUSTOM);
+  fclose(f);
+
+  Graph* graph = load_graph_from_file(NAME_F);
+  ck_assert_ptr_nonnull(graph);
+
+  int status = export_graph_to_dot(NAME_F_DOT, graph);
+  free_graph(graph);
+  ck_assert_int_eq(status, 0);
+
+  const char* expected = STR_GRAPH_CUSTOM_DOT;
+  int len = strlen(expected);
+  char* buf = calloc(len + 1, sizeof(char));
+  f = fopen(NAME_F_DOT, "r");
+  int read_size = fread(buf, 1, len, f);
+  fclose(f);
+
+  ck_assert_int_eq(read_size, len);
+  ck_assert_str_eq(buf, expected);
+  free(buf);
+}
+END_TEST
+
+START_TEST(test_export_digraph_with_weights) {
+  FILE* f = fopen(NAME_F, "w");
+  fprintf(f, STR_DIGRAPH_CUSTOM);
+  fclose(f);
+
+  Graph* graph = load_graph_from_file(NAME_F);
+  ck_assert_ptr_nonnull(graph);
+
+  int status = export_graph_to_dot(NAME_F_DOT, graph);
+  free_graph(graph);
+  ck_assert_int_eq(status, 0);
+
+  const char* expected = STR_DIGRAPH_CUSTOM_DOT;
+  int len = strlen(expected);
+  char* buf = calloc(len + 1, sizeof(char));
+  f = fopen(NAME_F_DOT, "r");
+  int read_size = fread(buf, 1, len, f);
+  fclose(f);
+
+  ck_assert_int_eq(read_size, len);
+  ck_assert_str_eq(buf, expected);
+  free(buf);
+}
+END_TEST
+
+
 Suite* graph_suite(void) {
   Suite* s = suite_create("Graph");
   TCase* tc_core = tcase_create("Core");
@@ -172,6 +244,9 @@ Suite* graph_suite(void) {
   tcase_add_test(tc_core, test_export_digraph_to_dot);
   tcase_add_test(tc_core, test_export_digraph_to_dot_incorrect_param);
   tcase_add_test(tc_core, test_export_digraph_to_dot_not_open_f);
+  tcase_add_test(tc_core, test_export_graph_with_weights);
+  tcase_add_test(tc_core, test_export_digraph_with_weights);
+
   suite_add_tcase(s, tc_core);
 
   return s;
