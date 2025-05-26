@@ -1,8 +1,11 @@
 #include "graph.h"
 
+#define NAME_SIZE 10
+
 static int is_digraph(const Graph *graph);
 static void save_digraph_to_dot(FILE *f, const Graph *graph);
 static void save_graph_to_dot(FILE *f, const Graph *graph);
+static void get_name_vertex(char name[NAME_SIZE + 1], int n);
 
 Graph *load_graph_from_file(const char *filename) {
   if (filename == NULL) {
@@ -47,7 +50,7 @@ Graph *load_graph_from_file(const char *filename) {
 
 Graph *create_graph(int size) {
   if (size < 1) {
-    fprintf(stderr, "Error: siae less then 1\n");
+    fprintf(stderr, "Error: siae less than 1\n");
     return NULL;
   }
 
@@ -134,14 +137,18 @@ static int is_digraph(const Graph *graph) {
  *
  * @param f Файл.
  * @param graph Указатель на граф.
- * @return При успешной записи 0, иначе 1.
  */
 static void save_graph_to_dot(FILE *f, const Graph *graph) {
+  char name1[NAME_SIZE + 1] = {0};
+  char name2[NAME_SIZE + 1] = {0};
   fprintf(f, "graph graphname {\n");
   for (int i = 0; i < graph->size; i++) {
     for (int j = i; j < graph->size; j++) {
       if (graph->matrix[i][j] != 0) {
-        fprintf(f, "\t%d -- %d [label=%d];\n", i, j, graph->matrix[i][j]);
+        get_name_vertex(name1, i);
+        get_name_vertex(name2, j);
+        fprintf(f, "\t%s -> %s [label=%d];\n", name1, name2,
+                graph->matrix[i][j]);
       }
     }
   }
@@ -152,16 +159,40 @@ static void save_graph_to_dot(FILE *f, const Graph *graph) {
  *
  * @param f Файл.
  * @param graph Указатель на diграф.
- * @return При успешной записи 0, иначе 1.
  */
 static void save_digraph_to_dot(FILE *f, const Graph *graph) {
+  char name1[NAME_SIZE + 1] = {0};
+  char name2[NAME_SIZE + 1] = {0};
+
   fprintf(f, "digraph graphname {\n");
   for (int i = 0; i < graph->size; i++) {
     for (int j = 0; j < graph->size; j++) {
       if (graph->matrix[i][j] != 0) {
-        fprintf(f, "\t%d -> %d [label=%d];\n", i, j, graph->matrix[i][j]);
+        get_name_vertex(name1, i);
+        get_name_vertex(name2, j);
+        fprintf(f, "\t%s -> %s [label=%d];\n", name1, name2,
+                graph->matrix[i][j]);
       }
     }
   }
   fprintf(f, "}\n");
+}
+
+/** Преобразование номера вершины в ее буквенное обозначение.
+ *
+ * @param n Номер вершины.
+ * @return Имя вершины в виде строки символов.
+ */
+static void get_name_vertex(char name[NAME_SIZE + 1], int n) {
+  int i = 1;
+  char c = n % 26 + 'a';
+  n /= 26;
+
+  name[0] = c;
+  for (; i < NAME_SIZE && n >= 1; i++) {
+    c = n % 26 + 'a';
+    n /= 26;
+    name[i] = c;
+  }
+  name[i] = 0;
 }

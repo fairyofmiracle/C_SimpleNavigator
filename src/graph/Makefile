@@ -36,12 +36,5 @@ valgrind_test: test
 my_cppcheck_all:
 	@cppcheck --enable=all --suppress=missingIncludeSystem .
 
-style:
-	@find . -name "*.cpp" -exec clang-format -i {} +
-	@find . -name "*.h" -exec clang-format -i {} +
-
-style_check:
-	@find . -name "*.cpp" -exec clang-format -n {} +
-	@find . -name "*.h" -exec clang-format -n {} +
 
 
