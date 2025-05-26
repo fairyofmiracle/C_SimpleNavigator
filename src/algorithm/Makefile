@@ -10,11 +10,10 @@ CHECK_LIBS = -lcheck -lm -lsubunit
 LIB_NAME = s21_graph_algorithms.a
 LIB_TEST_NAME = s21_graph_algorithms_test.a
 
-EXTRA_LIBS = -l:../stack/s21_stack_test.a -l:../graph/s21_graph.a
+EXTRA_LIBS = -l:../stack/s21_stack_test.a -l:../graph/s21_graph_test.a
 
 LIB_DIR = code
 TEST_DIR = lib_test
-# BUILD_DIR = build
 
 LIB_F = depth_first_search.c
 TEST_F = $(wildcard $(TEST_DIR)/*.c)

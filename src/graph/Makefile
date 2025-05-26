@@ -1,50 +1,40 @@
-LIB_TARGET = s21_graph.a
+.PHONY: all clean $(LIB_NAME) build test gcov_report
 
 CC = gcc
 CFLAGS = -Wall -Werror -Wextra -std=c11 -pedantic
-GCOV_CFLAGS = --coverage
-CHECK_FLAGS = -lcheck -lsubunit -lm
+GCOV_FLAGS = --coverage
+AR = ar
+ARFLAGS = rcs
+CHECK_LIBS = -lcheck -lm -lsubunit
 
-LIB_C = graph_lib.c
-TESTS_C = $(wildcard *_test.c)
-LIB_OBJECTS = $(LIB_C:.c=.o)
-TEST_OBJECTS = $(TESTS_C:.c=.o)
+LIB_NAME = s21_graph.a
+LIB_TEST_NAME = s21_graph_test.a
 
-.PHONY: all clean style check_style gcov_report test build
+LIB_F = graph.c
+TEST_F = test.c
 
-all: build test
+build: $(LIB_NAME)
 
-build: $(LIB_TARGET)
+$(LIB_NAME):
+	$(CC) -c $(LIB_F) $(CFLAGS)
+	$(AR) $(ARFLAGS) $(LIB_NAME) *.o
+	rm -f *.o
 
-$(LIB_TARGET): $(LIB_OBJECTS)
-	@ar -rcs $@ $^ \
-	&& echo "Build library graph: OK"
-	@rm -f $(LIB_OBJECTS)
+$(LIB_TEST_NAME):
+	$(CC) -c $(LIB_F) $(CFLAGS) $(GCOV_FLAGS)
+	$(AR) $(ARFLAGS) $(LIB_TEST_NAME) *.o
+	rm -f *.o
 
-$(LIB_OBJECTS): $(LIB_C)
-	@$(CC) -c $< $(CFLAGS)
-
-test: $(LIB_TARGET) $(TEST_OBJECTS)
-	@$(CC) -o $@ $(TEST_OBJECTS) -L. -l:$(LIB_TARGET) $(CHECK_FLAGS) $(GCOV_CFLAGS)
-	@./test
-
-$(TEST_OBJECTS): $(TESTS_C)
-	@$(CC) -c $< $(CFLAGS) $(GCOV_CFLAGS)
-
-clean:
-	@rm -rf *.o *.txt *.dot *.gcda *.gcno
-	@rm -rf test $(LIB_TARGET)
+test: $(LIB_TEST_NAME)
+	$(CC) $(CFLAGS) -c $(TEST_F)
+	$(CC) $(CFLAGS) -o test *.o -L. -l:$(LIB_TEST_NAME) $(CHECK_LIBS) $(GCOV_FLAGS)
+	./test
 
 valgrind_test: test
-	@valgrind --tool=memcheck --leak-check=yes --show-leak-kinds=all ./test
+	valgrind --tool=memcheck --leak-check=yes --quiet ./test
 
-my_cppcheck_all:
-	@cppcheck --enable=all --suppress=missingIncludeSystem .
+cppcheck:
+	cppcheck --enable=all --suppress=missingIncludeSystem *.c
 
-style:
-	@find . -name "*.c" -exec clang-format -i {} +
-	@find . -name "*.h" -exec clang-format -i {} +
-
-style_check:
-	@find . -name "*.c" -exec clang-format -n {} +
-	@find . -name "*.h" -exec clang-format -n {} +
+clean:
+	rm -f $(LIB_NAME) $(LIB_TEST_NAME) test *.gcno *.gcda *.o coverage.info *.txt *.dot

@@ -13,7 +13,8 @@ CLI_DIR = cli
 
 .PHONY: all clean style check_style gcov_report test get_gcov
 
-all: $(GRAPH_TARGET) $(ALGORITHM_TARGET) $(CLI_TARGET)
+all: $(GRAPH_TARGET) $(ALGORITHM_TARGET)
+	# $(CLI_TARGET)
 
 $(GRAPH_TARGET):
 	@$(MAKE) -s -C $(GRAPH_DIR) build
@@ -21,7 +22,7 @@ $(GRAPH_TARGET):
 $(ALGORITHM_TARGET):
 	@$(MAKE) -s -C $(QUEUE_DIR) build
 	@$(MAKE) -s -C $(STACK_DIR) build
-	# @$(MAKE) -s -C $(ALGORITHM_DIR) build
+	@$(MAKE) -s -C $(ALGORITHM_DIR) build
 
 $(CLI_TARGET):
 	@$(MAKE) -s -C $(CLI_DIR) $(CLI_TARGET)
