@@ -1,6 +1,6 @@
-#include "graph.h"
-
 #include <check.h>
+
+#include "graph.h"
 
 #define NAME_F "test_graph.txt"
 #define NAME_F_DOT "test_graph.dot"

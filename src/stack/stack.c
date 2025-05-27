@@ -1,6 +1,6 @@
 #include "stack.h"
 
-Stack* stack() {
+Stack* stack_create() {
   Stack* stack = (Stack*)malloc(sizeof(Stack));
   if (!stack) {
     fprintf(stderr, "Ошибка: не удалось выделить память под стек\n");
@@ -10,7 +10,7 @@ Stack* stack() {
   return stack;
 }
 
-void push(Stack* stack, int value) {
+void push_stack(Stack* stack, int value) {
   StackNode* node = (StackNode*)malloc(sizeof(StackNode));
   if (!node) {
     fprintf(stderr, "Ошибка: не удалось выделить память под элемент стека\n");
@@ -21,8 +21,8 @@ void push(Stack* stack, int value) {
   stack->top = node;
 }
 
-int pop(Stack* stack) {
-  if (empty(stack)) {
+int pop_stack(Stack* stack) {
+  if (empty_stack(stack)) {
     fprintf(stderr, "Ошибка: попытка удалить элемент из пустого стека\n");
     exit(EXIT_FAILURE);
   }
@@ -33,19 +33,19 @@ int pop(Stack* stack) {
   return value;
 }
 
-int top(const Stack* stack) {
-  if (empty(stack)) {
+int top_stack(const Stack* stack) {
+  if (empty_stack(stack)) {
     fprintf(stderr, "Ошибка: попытка получить элемент из пустого стека\n");
     exit(EXIT_FAILURE);
   }
   return stack->top->value;
 }
 
-bool empty(const Stack* stack) { return stack->top == NULL; }
+bool empty_stack(const Stack* stack) { return stack->top == NULL; }
 
-void destroy(Stack* stack) {
-  while (!empty(stack)) {
-    pop(stack);
+void destroy_stack(Stack* stack) {
+  while (!empty_stack(stack)) {
+    pop_stack(stack);
   }
   free(stack);
 }

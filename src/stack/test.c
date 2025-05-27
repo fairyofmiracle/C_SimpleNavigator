@@ -3,30 +3,30 @@
 #include "stack.h"
 
 START_TEST(test_stack_create_and_is_empty) {
-  Stack* s = stack();
+  Stack* s = stack_create();
   ck_assert_ptr_nonnull(s);
-  ck_assert(empty(s) == true);
-  destroy(s);
+  ck_assert(empty_stack(s) == true);
+  destroy_stack(s);
 }
 END_TEST
 
 START_TEST(test_stack_push_and_top) {
-  Stack* s = stack();
-  push(s, 42);
-  ck_assert(empty(s) == false);
-  ck_assert_int_eq(top(s), 42);
-  destroy(s);
+  Stack* s = stack_create();
+  push_stack(s, 42);
+  ck_assert(empty_stack(s) == false);
+  ck_assert_int_eq(top_stack(s), 42);
+  destroy_stack(s);
 }
 END_TEST
 
 START_TEST(test_stack_push_and_pop) {
-  Stack* s = stack();
-  push(s, 1);
-  push(s, 2);
-  ck_assert_int_eq(pop(s), 2);
-  ck_assert_int_eq(pop(s), 1);
-  ck_assert(empty(s) == true);
-  destroy(s);
+  Stack* s = stack_create();
+  push_stack(s, 1);
+  push_stack(s, 2);
+  ck_assert_int_eq(pop_stack(s), 2);
+  ck_assert_int_eq(pop_stack(s), 1);
+  ck_assert(empty_stack(s) == true);
+  destroy_stack(s);
 }
 END_TEST
 

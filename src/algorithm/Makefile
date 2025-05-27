@@ -10,12 +10,12 @@ CHECK_LIBS = -lcheck -lm -lsubunit
 LIB_NAME = s21_graph_algorithms.a
 LIB_TEST_NAME = s21_graph_algorithms_test.a
 
-EXTRA_LIBS = -l:../stack/s21_stack_test.a -l:../graph/s21_graph_test.a
+EXTRA_LIBS = -l:../stack/s21_stack_test.a -l:../queue/s21_queue_test.a -l:../graph/s21_graph_test.a
 
 LIB_DIR = code
 TEST_DIR = lib_test
 
-LIB_F = depth_first_search.c
+LIB_F = depth_first_search.c breadth_first_search.c
 TEST_F = $(wildcard $(TEST_DIR)/*.c)
 
 
@@ -44,4 +44,4 @@ cppcheck:
 	cppcheck --enable=all --suppress=missingIncludeSystem *.c
 
 clean:
-	rm -f $(LIB_NAME) $(LIB_TEST_NAME) test *.gcno *.gcda *.o coverage.info lib_test/dfs_graph.txt
+	rm -f $(LIB_NAME) $(LIB_TEST_NAME) test *.gcno *.gcda *.o coverage.info lib_test/*.txt
