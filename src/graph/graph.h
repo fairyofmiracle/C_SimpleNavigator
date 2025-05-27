@@ -6,7 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** Структура для графа в виде матрицы смежности.
+#define NAME_SIZE 10
+
+/**
+ * @brief Структура для графа в виде матрицы смежности.
  *
  * @param size Количество вершин.
  * @param matrix Матрица смежности.
@@ -16,17 +19,19 @@ typedef struct {
   int **matrix;
 } Graph;
 
-/** Чтения графа в виде матрицы смежности из файла.
+/**
+ * @brief Чтения графа в виде матрицы смежности из файла.
  *
  * @param filename Путь к файлу.
  * @return При успешном выделении памяти указатель на созданный граф, иначе
  * NULL.
- * @note При успешном создании графа после завершении работы с ним следует
+ * @note При успешном создании графа после завершении работы с ним, следует
  * освободить память функцией free_graph().
  */
 Graph *load_graph_from_file(const char *filename);
 
-/** Запись графа в файл в формате dot.
+/**
+ * @brief Запись графа в файл в формате dot.
  *
  * @param filename Путь к файлу.
  * @param graph Указатель на граф.
@@ -34,7 +39,8 @@ Graph *load_graph_from_file(const char *filename);
  */
 int export_graph_to_dot(const char *filename, const Graph *graph);
 
-/** Выделение памяти для матрицы смежности и установка размера графа.
+/**
+ * @brief Выделение памяти для матрицы смежности и установка размера графа.
  *
  * @param size Количество вершин графа, размер.
  * @return При успешном выделении памяти указатель на созданный граф, иначе
@@ -44,8 +50,9 @@ int export_graph_to_dot(const char *filename, const Graph *graph);
  */
 Graph *create_graph(int size);
 
-/** Освобождение выделеной памяти для матрицы смежности и установка размера
- * графа в 0
+/**
+ * @brief Освобождение выделеной памяти для матрицы смежности и для самого
+ * графа.
  *
  * @param graph Указатель на граф.
  */
@@ -81,5 +88,12 @@ int **create_matrix(int size);
  * @param size Размер матрицы.
  */
 void remove_matrix(int **mat, int size);
+
+/**
+ * @brief Преобразование номера вершины в ее буквенное обозначение.
+ *
+ * @param n Номер вершины.
+ */
+void get_name_vertex(char name[NAME_SIZE + 1], int n);
 
 #endif

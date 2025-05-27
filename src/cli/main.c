@@ -3,10 +3,13 @@
 int main() {
   initscr();
   keypad(stdscr, TRUE); /* Включить клавиши со стрелками.  */
-  start_color();        /* Включение поддержки цветов.  */
+  start_color(); /* Включение поддержки цветов.  */
   srand(time(NULL));
   /* Инициализация пользовательских цветовых пар.  */
-  init_pair(1, COLOR_BLACK, COLOR_YELLOW);
+  // init_pair(1, COLOR_BLACK, COLOR_YELLOW);
+  init_pair(1, COLOR_CYAN, COLOR_BLACK);
+  init_pair(2, COLOR_YELLOW, COLOR_BLACK);
+  init_pair(3, COLOR_RED, COLOR_BLACK);
   menu_initializer();
 
   endwin();
@@ -17,9 +20,7 @@ int main() {
  */
 void menu_initializer() {
   Graph *graph = NULL;
-  const char *prompt =
-      "\nUse arrow keys to choose, enter to select, ESC to get back, any key "
-      "to try again\n\n";
+  const char *prompt = "\nUse arrow keys to choose, enter to select\n\n";
   const char *options[] = {"0. Load graph from file",
                            "1. Breadth-First Search (BFS) Traversal",
                            "2. Depth-First Search (DFS) Traversal",
@@ -50,8 +51,10 @@ void menu_initializer() {
     // if (current_option == 5) q_learn_prompt(matrix);
     // if (current_option == 6) q_learn_prompt(matrix);
     // if (current_option == 7) q_learn_prompt(matrix);
-    // if (current_option == 8) q_learn_prompt(matrix);
+    if (current_option == 8) handle_export_to_dot(graph);
 
     clear();
   }
+
+  if (graph) free_graph(graph);
 }

@@ -13,6 +13,19 @@ int key_prompt(const char *prompt) {
 }
 
 /**
+ * @brief Вывести сообщение об ошибке.
+ * @param message строка сообщения.
+ */
+void show_error(const char *message) {
+  attron(COLOR_PAIR(3) | A_BOLD);
+  mvprintw(LINES / 2, (COLS - strlen(message)) / 2, "%s", message);
+  attroff(COLOR_PAIR(3) | A_BOLD);
+  mvprintw(LINES / 2 + 2, (COLS - 20) / 2, "Press any key to continue...");
+  refresh();
+  getch();
+}
+
+/**
  * Выбор опции.
  *
  * @param prompt строка сообщения.

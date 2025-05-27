@@ -1,6 +1,5 @@
 #include "cli.h"
 
-static void file_prompt(char filepath[]);
 static void print_files(const char *prompt, int count,
                         char files[][FILENAME_MAX - 1], int selected,
                         int scroll_offset, int window_height);
@@ -13,50 +12,13 @@ static int selection_fd(char path[], char files[][FILENAME_MAX - 1],
                         int *count, int mode);
 
 /**
- * @brief Загрузить graph из файла.
- * @param matrix матрица.
- * @return Статус выполнения:
- *   - 0 Успешное завершение,
- *   - 1 Ошибка загрузки,
- *   - ESCAPE Операция отменена пользователем.
- */
-int handle_load_graph(Graph **graph) {
-  const char *promt = "Couldn't get the gpaph\n Press any key to get back";
-  char file_name[FILENAME_MAX] = {0};
-  int status = get_file_path(file_name, MODE_F);
-  if (!status) *graph = load_graph_from_file(file_name);
-
-  if (!*graph) {
-    clear();
-    refresh();
-    status = key_prompt(promt);
-  }
-  return status;
-}
-
-/**
- * Получить путь к файлу.
- *
- * @param filepath строка для хранения пути к файлу.
- */
-static void file_prompt(char filepath[]) {
-  clear();
-  refresh();
-  printw("Enter the name of the file:\n");
-  getstr(filepath);
-}
-
-/**
- * Получить путь к файлу или к директории.
- *
+ * @brief Получить путь к файлу или к директории.
  * @param path_file Полный путь к выбранному файлу или директории.
  * @param mode Режим работы (MODE_F или MODE_D).
- *
  * @return Статус выполнения:
  *   - 0 успешный выбор,
  *   - 1 продолжение работы (внутренний статус),
  *   - ESCAPE операция отменена пользователем.
- *
  * @note Для файла MODE_F, для директории MODE_D.
  * Навигация начинается с текущей директории.
  *
@@ -64,14 +26,14 @@ static void file_prompt(char filepath[]) {
  */
 int get_file_path(char path_file[], char mode) {
   char files[MAX_FILES][FILENAME_MAX - 1]; /* Список файлов. */
-  char path[FILENAME_MAX] = ".";           /* Директория для чтения. */
+  char path[FILENAME_MAX] = "."; /* Директория для чтения. */
   const char *masage_f = "File selection, press enter to select:";
   const char *masage_d =
       "Directory selection, press enter to select, select \".\" to confirm:";
   int status = 1;
-  int count = 0;                       /* Счетчик файлов. */
-  int selected = 0;                    /* Выбранный файл/директория. */
-  int scroll_offset = 0;               /* Смещение для прокрутки. */
+  int count = 0;         /* Счетчик файлов. */
+  int selected = 0;      /* Выбранный файл/директория. */
+  int scroll_offset = 0; /* Смещение для прокрутки. */
   int window_height = getmaxy(stdscr); /* Получаем высоту окна.  */
 
   get_files(path, files, &count);
@@ -102,8 +64,7 @@ int get_file_path(char path_file[], char mode) {
 }
 
 /**
- * Обрабатывает выбор файла/директории в файловом меню.
- *
+ * @brief Обрабатывает выбор файла/директории в файловом меню.
  * @param path Текущий путь (обновляется при входе в директорию).
  * @param files Массив имен файлов в текущей директории.
  * @param path_file Полный путь к выбранному файлу или директории.
@@ -113,7 +74,6 @@ int get_file_path(char path_file[], char mode) {
  * @param mode Режим работы:
  *   - MODE_D обработка директорий,
  *   - MODE_F обработка файлов.
- *
  * @return Статус выполнения:
  *   - 0 Успешная обработка файла,
  *   - 1 Успешный переход в директорию,
@@ -167,39 +127,7 @@ static int selection_fd(char path[], char files[][FILENAME_MAX - 1],
 }
 
 /**
- * Сохраняет матрицу (лабиринт или пещеру) в указанный файл.
- *
- * @param matrix Указатель на структуру MATRIX (лабиринт/пещера).
- * @param file_name Буфер для имени файла (ввод пользователя).
- * @param file_path Буфер для полного пути к файлу.
- * @param mode Режим сохранения: `MODE_M` (лабиринт) или `MODE_C` (пещера).
- *
- * @return При успешном выполнении 0, ESCAPE операция отменена, 1 ошибка
- * выполнения.
- */
-int hendler_save(Graph *graph, char *file_name, char *file_path) {
-  file_prompt(file_name);
-  /* Если в имени файла присутствует символ ESCAPE, операция отменяется.  */
-  int status = strchr(file_name, ESCAPE) ? ESCAPE : 0;
-  if (!status) status = get_file_path(file_path, MODE_D);
-
-  if (!status) {
-    strcat(file_path, "/");
-    strcat(file_path, file_name);
-    status = export_graph_to_dot(file_path, graph);
-  }
-  clear();
-  if (!status) {
-    key_prompt("\nMaze has been saved to format .dot, Press any key");
-  } else {
-    key_prompt("\nThe save failed.");
-  }
-  status = 0;
-  return status;
-}
-
-/**
- * Получить файлы и папки из указанной директории.
+ * @brief Получить файлы и папки из указанной директории.
  *
  * @param path путь к директории.
  * @param files массив файлов и директорий.
@@ -236,7 +164,7 @@ static int get_files(const char *path, char files[][FILENAME_MAX - 1],
 }
 
 /**
- * Отображает список файлов/директорий с прокруткой и выделением.
+ * @brief Отображает список файлов/директорий с прокруткой и выделением.
  *
  * @param prompt Заголовок списка (выводится жирным шрифтом).
  * @param count Общее количество элементов в массиве `files`.
@@ -277,7 +205,7 @@ static void print_files(const char *prompt, int count,
 }
 
 /**
- * Прокрутка списка содержимого директории и выбор директории или файла.
+ * @brief Прокрутка списка содержимого директории и выбор директории или файла.
  *
  * @param ch Код нажатой клавиши (KEY_UP/KEY_DOWN).
  * @param selected Указатель на индекс текущего выбранного элемента.

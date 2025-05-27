@@ -3,76 +3,169 @@
 #include "cli.h"
 
 extern int usleep(size_t);
+static int get_start_vertex(int count, int mode);
+static void print_order(int count, int order[], int mode);
+static void file_prompt(char filepath[]);
 
-void draw_box(int y1, int x1, int y2, int x2) {
-  mvaddch(y1, x1, ACS_ULCORNER);
-  mvaddch(y1, x2, ACS_URCORNER);
-  mvaddch(y2, x1, ACS_LLCORNER);
-  mvaddch(y2, x2, ACS_LRCORNER);
-  for (int x = x1 + 1; x < x2; x++) {
-    mvaddch(y1, x, ACS_HLINE);
-    mvaddch(y2, x, ACS_HLINE);
+/**
+ * @brief Загрузить graph из файла.
+ * @param graph Указатель на указатель графа.
+ */
+void handle_load_graph(Graph** graph) {
+  char file_name[FILENAME_MAX] = {0};
+  int status = get_file_path(file_name, MODE_F);
+  if (!status) {
+    if (*graph) free_graph(*graph);
+    *graph = load_graph_from_file(file_name);
   }
-  for (int y = y1 + 1; y < y2; y++) {
-    mvaddch(y, x1, ACS_VLINE);
-    mvaddch(y, x2, ACS_VLINE);
+
+  if (!*graph) {
+    clear();
+    refresh();
+    show_error("Couldn't get the gpaph");
   }
 }
 
-int handle_bfs_dfs(Graph* graph, int mode) {
-  // Инициализация цветов
-  init_pair(1, COLOR_CYAN, COLOR_BLACK);    // Заголовок
-  init_pair(2, COLOR_YELLOW, COLOR_BLACK);  // Текущая вершина
-  init_pair(3, COLOR_GREEN, COLOR_BLACK);   // Посещённые вершины
-
-  // Пример данных BFS (можно заменить реальным алгоритмом)
+/**
+ * @brief Поиск bfs или dfs.
+ * @param graph Указатель на граф.
+ * @param mode Определяет используемый алгоритм MODE_BFS или MODE_DFS.
+ */
+void handle_bfs_dfs(Graph* graph, int mode) {
   int count = get_size_graph(graph);
-  int* bfs_order = NULL;
-
-  if (mode == MODE_DFS) {
-    bfs_order = depth_first_search(graph, 0);
-  } else
-    bfs_order = breadth_first_search(graph, 0);
-
-  int rows, cols;
-  getmaxyx(stdscr, rows, cols);
-
-  // Выводим заголовок
-  attron(COLOR_PAIR(1) | A_BOLD);
-  const char* title = "Результат BFS обхода графа";
-  mvprintw(2, (cols - strlen(title)) / 2, "%s", title);
-  attroff(COLOR_PAIR(1) | A_BOLD);
-
-  // Рисуем рамку
-  draw_box(4, cols / 2 - 15, 8, cols / 2 + 15);
-
-  // Анимированный вывод вершин
-  for (int i = 0; i < count; i++) {
-    // Выводим уже посещённые вершины
-    attron(COLOR_PAIR(3));
-    for (int j = 0; j < i; j++) {
-      mvprintw(6, cols / 2 - 10 + j * 3, "%d", bfs_order[j]);
-      if (j < i - 1) {
-        addch(ACS_RARROW);
-        addch(' ');
-      }
-    }
-    attroff(COLOR_PAIR(3));
-
-    // Выделяем текущую вершину
-    attron(COLOR_PAIR(2) | A_BOLD);
-    mvprintw(6, cols / 2 - 10 + i * 3, "%d", bfs_order[i]);
-    attroff(COLOR_PAIR(2) | A_BOLD);
-
-    refresh();
-    usleep(500000);  // Задержка 0.5 сек для анимации
+  if (count == 0) {
+    show_error("Graph is empty!");
+    return;
   }
 
-  // Подпись внизу
-  attron(A_DIM);
-  mvprintw(rows - 2, (cols - 20) / 2, "Нажмите любую клавишу...");
-  attroff(A_DIM);
+  int start_vertex = get_start_vertex(count, mode);
+  if (start_vertex == ESCAPE) return;
 
+  int* order = (mode == MODE_DFS) ? depth_first_search(graph, start_vertex)
+                                  : breadth_first_search(graph, start_vertex);
+
+  if (!order) {
+    show_error(
+        "Algorithm execution failed - graph may be too large or invalid");
+    return;
+  }
+
+  print_order(count, order, mode);
+
+  free(order);
+}
+
+/**
+ * @brief Вывести список посещенных вершин в двух вариантах: числовом и
+ * буквенном.
+ * @param count Количество вершин графа.
+ * @param order Список почещенных вершин.
+ * @param mode Определяет используемый алгоритм MODE_BFS или MODE_DFS.
+ */
+static void print_order(int count, int order[], int mode) {
+  char name1[NAME_SIZE + 1] = {0};
+  clear();
+  const char* result_title =
+      (mode == MODE_DFS) ? "DFS Traversal Result" : "BFS Traversal Result";
+
+  attron(COLOR_PAIR(1) | A_BOLD);
+  mvprintw(2, (COLS - strlen(result_title)) / 2, "%s", result_title);
+  attroff(COLOR_PAIR(1) | A_BOLD);
+
+  attron(COLOR_PAIR(2) | A_BOLD);
+  for (int i = 0; i < count; i++) {
+    mvprintw(6, 5 + i * 4, "%d", order[i]);
+    if (i < count - 1) printw(" > ");
+    // Буквенное представление.
+    get_name_vertex(name1, i);
+    mvprintw(8, 5 + i * 4, "%s", name1);
+    if (i < count - 1) printw(" > ");
+
+    refresh();
+    usleep(300000);
+  }
+  attroff(COLOR_PAIR(2) | A_BOLD);
+  mvprintw(LINES - 2, (COLS - 20) / 2, "Press any key to continue...");
   getch();
-  return 1;
+}
+
+/**
+ * @brief Указать номер вершины графа.
+ * @param count Количество вершин графа.
+ * @param mode Определяет используемый алгоритм MODE_BFS или MODE_DFS.
+ */
+static int get_start_vertex(int count, int mode) {
+  int start_vertex = -1;
+  while (1) {
+    clear();
+
+    // Вывод заголовка
+    const char* title = (mode == MODE_DFS)
+                            ? "DFS Traversal - Select start vertex"
+                            : "BFS Traversal - Select start vertex";
+    attron(COLOR_PAIR(1) | A_BOLD);
+    mvprintw(2, (COLS - strlen(title)) / 2, "%s", title);
+    attroff(COLOR_PAIR(1) | A_BOLD);
+
+    mvprintw(4, 5, "Enter start vertex [0-%d] or ESC to cancel:", count - 1);
+
+    int ch = getch();
+    if (ch == ESCAPE) return ESCAPE;
+    ungetch(ch);  // Вернуть символ обратно в stdin
+
+    echo();
+    scanw("%d", &start_vertex);
+    noecho();
+
+    // Если ввод коректен завершить цикл
+    if (start_vertex >= 0 && start_vertex < count) {
+      break;
+    }
+
+    // Ошибка ввода
+    attron(COLOR_PAIR(3));
+    mvprintw(6, 5, "Error: Vertex must be between 0 and %d!", count - 1);
+    attroff(COLOR_PAIR(3));
+    mvprintw(8, 5, "Press any key to try again...");
+    refresh();
+    getch();
+  }
+  return start_vertex;
+}
+
+/**
+ * @brief Сохраняет граф в файл формата .dot.
+ * @param graph Указатель на граф.
+ */
+void handle_export_to_dot(const Graph* graph) {
+  char file_name[FILENAME_MAX] = {0};
+  char file_path[FILENAME_MAX] = {0};
+  file_prompt(file_name);
+  /* Если в имени файла присутствует символ ESCAPE, операция отменяется.  */
+  int status = strchr(file_name, ESCAPE) ? ESCAPE : 0;
+  if (!status) status = get_file_path(file_path, MODE_D);
+  if (strlen(file_path) + strlen(file_name) + 2 > FILENAME_MAX) status = ESCAPE;
+
+  if (!status) {
+    strcat(file_path, "/");
+    strcat(file_path, file_name);
+    status = export_graph_to_dot(file_path, graph);
+  }
+  clear();
+  if (!status) {
+    key_prompt("\nGraph has been saved to format .dot, Press any key");
+  } else {
+    show_error("The save failed.");
+  }
+}
+
+/**
+ * @brief Получить путь к файлу.
+ * @param filepath строка для хранения пути к файлу.
+ */
+static void file_prompt(char filepath[]) {
+  clear();
+  refresh();
+  printw("Enter the name of the file:");
+  getnstr(filepath, FILENAME_MAX - 1);
 }

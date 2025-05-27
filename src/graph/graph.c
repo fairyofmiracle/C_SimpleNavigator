@@ -1,11 +1,8 @@
 #include "graph.h"
 
-#define NAME_SIZE 10
-
 static int is_digraph(const Graph *graph);
 static void save_digraph_to_dot(FILE *f, const Graph *graph);
 static void save_graph_to_dot(FILE *f, const Graph *graph);
-static void get_name_vertex(char name[NAME_SIZE + 1], int n);
 
 Graph *load_graph_from_file(const char *filename) {
   if (filename == NULL) {
@@ -100,8 +97,9 @@ int export_graph_to_dot(const char *filename, const Graph *graph) {
   return status;
 }
 
-/** Определение является ли граф ориентированным. Проверка на симетричность
- * матрицы сможности.
+/**
+ * @brief Определение является ли граф ориентированным. Проверка на
+ * симетричность матрицы сможности.
  *
  * @param graph Указатель на граф.
  * @return Если диграф 1, иначе 0.
@@ -116,7 +114,8 @@ static int is_digraph(const Graph *graph) {
   return is_dig;
 }
 
-/** Запись в файл граф.
+/**
+ * @brief Запись в файл граф.
  *
  * @param f Файл.
  * @param graph Указатель на граф.
@@ -138,7 +137,8 @@ static void save_graph_to_dot(FILE *f, const Graph *graph) {
   fprintf(f, "}\n");
 }
 
-/** Запись в файл граф.
+/**
+ * @brief Запись в файл граф.
  *
  * @param f Файл.
  * @param graph Указатель на diграф.
@@ -200,12 +200,7 @@ void remove_matrix(int **mat, int size) {
   }
 }
 
-/** Преобразование номера вершины в ее буквенное обозначение.
- *
- * @param n Номер вершины.
- * @return Имя вершины в виде строки символов.
- */
-static void get_name_vertex(char name[NAME_SIZE + 1], int n) {
+void get_name_vertex(char name[NAME_SIZE + 1], int n) {
   int i = 1;
   char c = n % 26 + 'a';
   n /= 26;
