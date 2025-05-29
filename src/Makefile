@@ -10,6 +10,8 @@ STACK_DIR = stack
 ALGORITHM_DIR = algorithm
 CLI_DIR = cli
 
+BUILD_DIR = build
+BUILD_LIB_DIR = $(BUILD_DIR)/lib
 
 .PHONY: all clean style check_style gcov_report test get_gcov
 
@@ -23,12 +25,12 @@ $(ALGORITHM_TARGET):
 	@$(MAKE) -s -C $(STACK_DIR) build
 	@$(MAKE) -s -C $(ALGORITHM_DIR) build
 
-$(CLI_TARGET):
+$(CLI_TARGET): $(GRAPH_TARGET) $(ALGORITHM_TARGET)
 	@$(MAKE) -s -C $(CLI_DIR) build
 
 
-run_cli: $(CLI_DIR)/$(CLI_TARGET)
-	@./$(CLI_DIR)/$(CLI_TARGET)
+run_cli: $(CLI_TARGET)
+	@./$(BUILD_DIR)/$(CLI_TARGET)
 
 test:
 	@$(MAKE) -s -C $(GRAPH_DIR) test
@@ -51,6 +53,7 @@ clean:
 	@$(MAKE) -s -C $(ALGORITHM_DIR) clean
 	@$(MAKE) -s -C $(CLI_DIR) clean
 	@rm -rf coverage
+	@rm -rf $(BUILD_DIR)
 
 valgrind_test: $(TEST_TARGET)
 	@$(MAKE) -s -C $(GRAPH_DIR) valgrind_test
