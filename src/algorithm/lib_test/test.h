@@ -10,5 +10,6 @@ Suite* test_depth_first_search(void);
 Suite* test_breadth_first_search(void);
 Suite* test_get_shortest_path_between_vertices(void);
 Suite* test_get_shortest_paths_between_all_vertices(void);
+Suite* test_get_least_spanning_tree(void);
 
 #endif
