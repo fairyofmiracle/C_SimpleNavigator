@@ -96,4 +96,13 @@ void remove_matrix(int **mat, int size);
  */
 void get_name_vertex(char name[NAME_SIZE + 1], int n);
 
+/**
+ * @brief Определение является ли граф ориентированным. Проверка на
+ * симетричность матрицы смежности.
+ *
+ * @param graph Указатель на граф.
+ * @return Если диграф 1, иначе 0.
+ */
+int is_digraph(const Graph *graph);
+
 #endif

@@ -1,6 +1,5 @@
 #include "graph.h"
 
-static int is_digraph(const Graph *graph);
 static void save_digraph_to_dot(FILE *f, const Graph *graph);
 static void save_graph_to_dot(FILE *f, const Graph *graph);
 
@@ -104,7 +103,7 @@ int export_graph_to_dot(const char *filename, const Graph *graph) {
  * @param graph Указатель на граф.
  * @return Если диграф 1, иначе 0.
  */
-static int is_digraph(const Graph *graph) {
+int is_digraph(const Graph *graph) {
   int is_dig = 0;
   for (int i = 0; i < graph->size && !is_dig; i++) {
     for (int j = i + 1; j < graph->size && !is_dig; j++) {

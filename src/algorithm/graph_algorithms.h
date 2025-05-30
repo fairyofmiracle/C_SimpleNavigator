@@ -1,9 +1,22 @@
 #ifndef _GRAPH_ALGORITHMS_H
 #define _GRAPH_ALGORITHMS_H
 
+#include <limits.h>
+
 #include "../graph/graph.h"
 
-#define INF 2147483647
+#define INF INT_MAX
+
+/**
+ * @brief Структура для представления пути TSP.
+ *
+ * @param vertices Mассив с искомым маршрутом (с порядком обхода вершин).
+ * @param distance Длина этого маршрута.
+ */
+typedef struct tsm_result {
+  int* vertices;
+  double distance;
+} TSM_RESULT;
 
 int* depth_first_search(Graph* graph, int start_vertex);
 
@@ -17,5 +30,8 @@ int** get_shortest_paths_between_all_vertices(Graph* graph);
 // tsm_result solve_traveling_salesman_problem(Graph *graph);
 // tsm_result kamen_brute_force(Graph *graph);
 // tsm_result kamen_close_points(Graph *graph);
+
+TSM_RESULT* create_tsm_result(int size);
+void free_tsm_result(TSM_RESULT* result);
 
 #endif  // _GRAPH_ALGORITHMS_H
