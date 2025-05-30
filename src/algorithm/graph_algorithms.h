@@ -10,8 +10,7 @@ int* depth_first_search(Graph* graph, int start_vertex);
 int* breadth_first_search(Graph* graph, int start_vertex);
 
 int get_shortest_path_between_vertices(Graph* graph, int vertex1, int vertex2);
-// int get_shortest_paths_between_all_vertices(Graph *graph, int
-// **result);
+int** get_shortest_paths_between_all_vertices(Graph* graph);
 
 // int get_least_spanning_tree(Graph *graph, int **result);
 

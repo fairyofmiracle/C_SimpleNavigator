@@ -2,9 +2,10 @@
 
 int main() {
   int failed = 0;
-  Suite *algorinhm_tests[] = {test_depth_first_search(),
-                              test_breadth_first_search(),
-                              test_get_shortest_path_between_vertices(), NULL};
+  Suite *algorinhm_tests[] = {
+      test_depth_first_search(), test_breadth_first_search(),
+      test_get_shortest_path_between_vertices(),
+      test_get_shortest_paths_between_all_vertices(), NULL};
 
   for (int i = 0; algorinhm_tests[i] != NULL; i++) {
     SRunner *sr = srunner_create(algorinhm_tests[i]);
