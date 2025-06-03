@@ -66,7 +66,7 @@ int** get_least_spanning_tree(Graph* graph) {
   }
 
   // Создаём матрицу MST
-  int** mst = create_matrix(size);
+  int** mst = create_matrix(size, size);
   if (!mst) {
     free(key);
     free(parent);

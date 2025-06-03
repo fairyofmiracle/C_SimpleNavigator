@@ -57,7 +57,7 @@ Graph *create_graph(int size) {
   }
 
   graph->size = size;
-  graph->matrix = create_matrix(graph->size);
+  graph->matrix = create_matrix(graph->size, graph->size);
   if (graph->matrix == NULL) {
     free(graph);
     errno = ENOMEM;
@@ -166,18 +166,16 @@ const int **get_matrix_graph(const Graph *graph) {
   return (const int **)graph->matrix;
 }
 
-int **create_matrix(int size) {
-  if (size < 1) {
+int **create_matrix(int rows, int cols) {
+  if (rows < 1 || cols < 1) {
     return NULL;
   }
 
-  int **matrix = (int **)malloc(size * sizeof(int *));
-  if (matrix == NULL) {
-    return NULL;
-  }
+  int **matrix = (int **)malloc(rows * sizeof(int *));
+  if (matrix == NULL) return NULL;
 
-  for (int i = 0; i < size; i++) {
-    matrix[i] = (int *)calloc(size, sizeof(int));
+  for (int i = 0; i < rows; i++) {
+    matrix[i] = (int *)calloc(cols, sizeof(int));
     if (matrix[i] == NULL) {
       for (int j = 0; j < i; j++) {
         free(matrix[j]);
@@ -190,9 +188,9 @@ int **create_matrix(int size) {
   return matrix;
 }
 
-void remove_matrix(int **mat, int size) {
+void remove_matrix(int **mat, int rows) {
   if (mat != NULL) {
-    for (int i = 0; i < size; i++) {
+    for (int i = 0; i < rows; i++) {
       free(mat[i]);
     }
     free(mat);

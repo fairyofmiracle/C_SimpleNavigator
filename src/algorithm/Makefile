@@ -23,29 +23,29 @@ BUILD_LIB_DIR = ../build/lib
 build: $(LIB_NAME)
 
 $(LIB_NAME): *.c *.h | $(BUILD_LIB_DIR)
-	$(CC) -c $(LIB_F) $(CFLAGS)
-	$(AR) $(ARFLAGS) $(BUILD_LIB_DIR)/$(LIB_NAME) *.o
-	rm -f *.o
+	@$(CC) -c $(LIB_F) $(CFLAGS)
+	@$(AR) $(ARFLAGS) $(BUILD_LIB_DIR)/$(LIB_NAME) *.o
+	@rm -f *.o
 
 $(LIB_TEST_NAME): *.c *.h
-	$(CC) -c $(LIB_F) $(CFLAGS) $(GCOV_FLAGS)
-	$(AR) $(ARFLAGS) $(LIB_TEST_NAME) *.o
-	rm -f *.o
+	@$(CC) -c $(LIB_F) $(CFLAGS) $(GCOV_FLAGS)
+	@$(AR) $(ARFLAGS) $(LIB_TEST_NAME) *.o
+	@rm -f *.o
 
 test: *.c *.h $(TEST_DIR)/*.c $(TEST_DIR)/*.h $(LIB_TEST_NAME)
-	$(CC) $(CFLAGS) -c $(TEST_F)
-	$(CC) $(CFLAGS) -o test *.o -L. -l:$(LIB_TEST_NAME) $(EXTRA_LIBS) $(CHECK_LIBS) $(GCOV_FLAGS)
-	rm *.o
-	./test
+	@$(CC) $(CFLAGS) -c $(TEST_F)
+	@$(CC) $(CFLAGS) -o test *.o -L. -l:$(LIB_TEST_NAME) $(EXTRA_LIBS) $(CHECK_LIBS) $(GCOV_FLAGS)
+	@rm *.o
+	@./test
 
 valgrind_test: test
-	valgrind --tool=memcheck --leak-check=yes --quiet ./test
+	@valgrind --tool=memcheck --leak-check=yes --quiet ./test
 
 cppcheck:
 	cppcheck --enable=all --suppress=missingIncludeSystem *.c
 
 clean:
-	rm -f $(LIB_NAME) $(LIB_TEST_NAME) test *.gcno *.gcda *.o coverage.info lib_test/*.txt
+	@rm -f $(LIB_NAME) $(LIB_TEST_NAME) test *.gcno *.gcda *.o coverage.info lib_test/*.txt
 
 $(BUILD_LIB_DIR):
 	@mkdir -p $@

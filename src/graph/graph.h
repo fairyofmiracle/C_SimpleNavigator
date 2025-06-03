@@ -75,11 +75,12 @@ const int **get_matrix_graph(const Graph *graph);
 /**
  * @brief Возвращает матрицу
  *
- * @param size Размер матрицы.
+ * @param rows Количество строк матрицы.
+ * @param cols Количество столбцов матрицы.
  * @return При успешном выделении памяти указатель на созданную матрицу, иначе
  * NULL.
  */
-int **create_matrix(int size);
+int **create_matrix(int rows, int cols);
 
 /**
  * @brief Освобождение выделеной памяти для матрицы
@@ -87,7 +88,7 @@ int **create_matrix(int size);
  * @param mat Указатель на матрицу.
  * @param size Размер матрицы.
  */
-void remove_matrix(int **mat, int size);
+void remove_matrix(int **mat, int rows);
 
 /**
  * @brief Преобразование номера вершины в ее буквенное обозначение.

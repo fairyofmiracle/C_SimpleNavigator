@@ -30,7 +30,7 @@ int** get_shortest_paths_between_all_vertices(Graph* graph) {
   const int** matrix = get_matrix_graph(graph);
 
   // Выделяем и инициализируем матрицу расстояний
-  int** dist = create_matrix(size);
+  int** dist = create_matrix(size, size);
   if (!dist) return NULL;
 
   for (int i = 0; i < size; ++i) {
