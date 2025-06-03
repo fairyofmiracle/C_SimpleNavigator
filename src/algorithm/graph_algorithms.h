@@ -32,7 +32,9 @@ int** get_least_spanning_tree(Graph* graph);
 // tsm_result kamen_brute_force(Graph *graph);
 // tsm_result kamen_close_points(Graph *graph);
 
+TSM_RESULT* solve_tsp_held_karp(Graph* graph);
 TSM_RESULT* create_tsm_result(int size);
 void free_tsm_result(TSM_RESULT* result);
+int min(int a, int b);
 
 #endif  // _GRAPH_ALGORITHMS_H

@@ -7,6 +7,7 @@ int main() {
                               test_get_shortest_path_between_vertices(),
                               test_get_shortest_paths_between_all_vertices(),
                               test_get_least_spanning_tree(),
+                              test_tsp_held_karp(),
                               NULL};
 
   for (int i = 0; algorinhm_tests[i] != NULL; i++) {
