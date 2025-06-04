@@ -36,5 +36,6 @@ TSM_RESULT* solve_tsp_held_karp(Graph* graph);
 TSM_RESULT* create_tsm_result(int size);
 void free_tsm_result(TSM_RESULT* result);
 int min(int a, int b);
+int safe_add(int a, int b);
 
 #endif  // _GRAPH_ALGORITHMS_H

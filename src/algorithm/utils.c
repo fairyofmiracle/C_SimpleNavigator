@@ -22,6 +22,11 @@ TSM_RESULT *create_tsm_result(int size) {
   }
 
   tsm_result->vertices = (int *)calloc(size + 1, sizeof(int));
+  if (tsm_result->vertices == NULL) {
+    free(tsm_result);
+    errno = ENOMEM;
+    return NULL;
+  }
   return tsm_result;
 }
 
@@ -48,7 +53,7 @@ int min(int a, int b) { return (a < b) ? a : b; }
 /**
  * @brief Функция безопасного сложения.
  * @param a, b Складываемые числа.
- * @return Результат.
+ * @return Результат сложения.
  * @note Если сумма превышает или равна INF, возвращается INF.
  */
 int safe_add(int a, int b) {

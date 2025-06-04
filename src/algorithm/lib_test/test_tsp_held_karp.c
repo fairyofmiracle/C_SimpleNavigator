@@ -19,25 +19,25 @@
 #define GRAPH_4 {{0, 2, 0, 0}, {2, 0, 3, 1}, {0, 3, 0, 0}, {0, 1, 0, 0}};
 
 // Проверка работы алгоритма для случая на 6 вершин.
-// START_TEST(test_normal_work_size_5) {
-//   int expected_vertices[SIZE_5 + 1] = RES_VERT_5;
-//   FILE* f = fopen(NAME_F, "w");
-//   fprintf(f, STR_GRAPH_5);
-//   fclose(f);
+START_TEST(test_normal_work_size_5) {
+  int expected_vertices[SIZE_5 + 1] = RES_VERT_5;
+  FILE* f = fopen(NAME_F, "w");
+  fprintf(f, STR_GRAPH_5);
+  fclose(f);
 
-//   Graph* graph = load_graph_from_file(NAME_F);
-//   TSM_RESULT* res = solve_tsp_held_karp(graph);
-//   ck_assert_ptr_nonnull(res);
-//   ck_assert_ptr_nonnull(res->vertices);
-//   ck_assert_int_eq(res->distance, RES_DIST_5);
+  Graph* graph = load_graph_from_file(NAME_F);
+  TSM_RESULT* res = solve_tsp_held_karp(graph);
+  ck_assert_ptr_nonnull(res);
+  ck_assert_ptr_nonnull(res->vertices);
+  ck_assert_int_eq(res->distance, RES_DIST_5);
 
-//   for (int i = 0; i < SIZE_5 + 1; i++) {
-//     ck_assert_int_eq(res->vertices[i], expected_vertices[i]);
-//   }
-//   free_tsm_result(res);
-//   free_graph(graph);
-// }
-// END_TEST
+  for (int i = 0; i < SIZE_5 + 1; i++) {
+    ck_assert_int_eq(res->vertices[i], expected_vertices[i]);
+  }
+  free_tsm_result(res);
+  free_graph(graph);
+}
+END_TEST
 
 // Путь не может быть найден.
 START_TEST(test_not_find_path) {
@@ -48,6 +48,7 @@ START_TEST(test_not_find_path) {
   Graph* graph = load_graph_from_file(NAME_F);
   TSM_RESULT* res = solve_tsp_held_karp(graph);
   ck_assert_ptr_null(res);
+  free_tsm_result(res);
   free_graph(graph);
 }
 END_TEST
@@ -56,7 +57,7 @@ Suite* test_tsp_held_karp(void) {
   Suite* s = suite_create("\033[1;35mTsp_held_karp\033[0m");
   TCase* tc = tcase_create("TSP_held_karp");
 
-  // tcase_add_test(tc, test_normal_work_size_5);
+  tcase_add_test(tc, test_normal_work_size_5);
   tcase_add_test(tc, test_not_find_path);
   suite_add_tcase(s, tc);
   return s;

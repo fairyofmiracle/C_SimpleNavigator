@@ -1,9 +1,12 @@
 #include "../graph/graph.h"
 #include "graph_algorithms.h"
 
-static int get_result(int size, int **path, const int **graph_matrix, int **dp,
-                      TSM_RESULT *res);
-static void fill_dp(int size, int **path, const int **graph_matrix, int **dp);
+static int get_result(int size, int **path, int graph_matrix[size][size],
+                      int **dp, TSM_RESULT *res);
+static void fill_dp(int size, int **path, int graph_matrix[size][size],
+                    int **dp);
+static void matrix_zero_to_default(int size, int dest[size][size],
+                                   const int **src);
 
 /**
  * @brief Решает задачу коммивояжера (TSP) с помощью алгоритма Хелда-Карпа.
@@ -17,20 +20,29 @@ static void fill_dp(int size, int **path, const int **graph_matrix, int **dp);
 TSM_RESULT *solve_tsp_held_karp(Graph *graph) {
   if (!graph || !graph->matrix || !graph->size) return NULL;
 
-  TSM_RESULT *res = create_tsm_result(graph->size);
+  const int size = get_size_graph(graph);
+
+  TSM_RESULT *res = create_tsm_result(size);
   if (!res) return NULL;
 
-  const int size = get_size_graph(graph);
-  // Общее количество подмножеств городов (2^n)
+    // Общее количество подмножеств городов (2^n)
   const int totalSubsets = 1 << size;
-  const int **graph_matrix = get_matrix_graph(graph);
+  const int **matrix = get_matrix_graph(graph);
+  int graph_matrix[size][size];
+  matrix_zero_to_default(size, graph_matrix, matrix);
 
-  // Используем динамическое выделение памяти для больших массивов ???
-  int **dp = (int **)malloc(totalSubsets * sizeof(int *));
-  int **path = (int **)malloc(totalSubsets * sizeof(int *));
+  // Используем динамическое выделение памяти для больших массивов
+  int **dp = create_matrix(totalSubsets, size);
+  int **path = create_matrix(totalSubsets, size);
+  if (!dp || !path) {
+    remove_matrix(dp, totalSubsets);
+    remove_matrix(path, totalSubsets);
+    errno = ENOMEM;
+    return NULL;
+  }
+
+  // Заполняем массивы дефолтными значеничми.
   for (int i = 0; i < totalSubsets; i++) {
-    dp[i] = (int *)malloc(size * sizeof(int));
-    path[i] = (int *)malloc(size * sizeof(int));
     for (int j = 0; j < size; j++) {
       dp[i][j] = INF;
       path[i][j] = -1;
@@ -43,24 +55,30 @@ TSM_RESULT *solve_tsp_held_karp(Graph *graph) {
   if (get_result(size, path, graph_matrix, dp, res)) {
     fprintf(stderr, "Error: it is impossible to set a route (INF)\n");
     free_tsm_result(res);
-    for (int i = 0; i < totalSubsets; i++) {
-      free(dp[i]);
-      free(path[i]);
-    }
-    free(dp);
-    free(path);
-    return NULL;
+    res = NULL;
   }
 
   // Освобождаем память
-  for (int i = 0; i < totalSubsets; i++) {
-    free(dp[i]);
-    free(path[i]);
-  }
-  free(dp);
-  free(path);
+  remove_matrix(dp, totalSubsets);
+  remove_matrix(path, totalSubsets);
 
   return res;
+}
+
+/**
+ * @brief Копирует матрицы с заменой нулевых значений на INF.
+ *
+ * @param size Количество вершин графа.
+ * @param dest Матрица куда переносятся данные.
+ * @param src Матрица источник данных.
+ */
+static void matrix_zero_to_default(int size, int dest[size][size],
+                                   const int **src) {
+  for (int i = 0; i < size; i++) {
+    for (int j = 0; j < size; j++) {
+      dest[i][j] = src[i][j] == 0 ? INF : src[i][j];
+    }
+  }
 }
 
 /**
@@ -73,7 +91,8 @@ TSM_RESULT *solve_tsp_held_karp(Graph *graph) {
  * @param graph_matrix Матрица смежности графа.
  * @param dp Таблица с подмножеством вершин и минимальное расстояние для них.
  */
-static void fill_dp(int size, int **path, const int **graph_matrix, int **dp) {
+static void fill_dp(int size, int **path, int graph_matrix[size][size],
+                    int **dp) {
   const int totalSubsets = 1 << size;
   // Базовый случай: начало из города 0
   dp[1][0] = 0;  // Стоимость маршрута 0
@@ -93,7 +112,7 @@ static void fill_dp(int size, int **path, const int **graph_matrix, int **dp) {
         int newMask = mask | (1 << v);
         if (dp[mask][u] != INF && graph_matrix[u][v] != INF) {
           dp[newMask][v] =
-              min(dp[newMask][v], dp[mask][u] + graph_matrix[u][v]);
+              min(dp[newMask][v], safe_add(dp[mask][u], graph_matrix[u][v]));
           path[newMask][v] = u;  // Запоминаем, что в v пришли из u
         }
       }
@@ -112,8 +131,8 @@ static void fill_dp(int size, int **path, const int **graph_matrix, int **dp) {
  * @param res Указатель на TSM_RESULT.
  * @return 0 в случае успеха, иначе -1.
  */
-static int get_result(int size, int **path, const int **graph_matrix, int **dp,
-                      TSM_RESULT *res) {
+static int get_result(int size, int **path, int graph_matrix[size][size],
+                      int **dp, TSM_RESULT *res) {
   // Находим минимальную стоимость и последний город
   int last_city = -1;
   int full_mask = (1 << size) - 1;
