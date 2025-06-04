@@ -12,5 +12,6 @@ Suite* test_get_shortest_path_between_vertices(void);
 Suite* test_get_shortest_paths_between_all_vertices(void);
 Suite* test_get_least_spanning_tree(void);
 Suite* test_tsp_held_karp(void);
+Suite* test_tsp_nearest_neighbor(void);
 
 #endif

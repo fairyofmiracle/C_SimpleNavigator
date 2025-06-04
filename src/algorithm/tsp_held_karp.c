@@ -1,3 +1,20 @@
+/**
+ * @file tsp_held_karp.c
+ * @brief Реализация алгоритма Хелда-Карпа для решения задачи коммивояжера
+ *
+ * @details
+ * Алгоритм Хелда-Карпа - это динамический алгоритм для точного решения задачи
+ * коммивояжера. Особенности данной реализации:
+ * - Работает с симметричными, неориентированными графами
+ * - Использует динамическое программирование для нахождения оптимального
+ * маршрута
+ * - Временная сложность O(n^2 * 2^n)
+ * - Пространственная сложность O(n * 2^n)
+ *
+ * @note Для больших графов (n > 20) рекомендуется использовать эвристические
+ * методы, так как алгоритм требует значительных вычислительных ресурсов.
+ */
+
 #include "../graph/graph.h"
 #include "graph_algorithms.h"
 
@@ -5,17 +22,16 @@ static int get_result(int size, int **path, int graph_matrix[size][size],
                       int **dp, TSM_RESULT *res);
 static void fill_dp(int size, int **path, int graph_matrix[size][size],
                     int **dp);
-static void matrix_zero_to_default(int size, int dest[size][size],
-                                   const int **src);
 
 /**
- * @brief Решает задачу коммивояжера (TSP) с помощью алгоритма Хелда-Карпа.
+ * @brief Решает задачу коммивояжера (TSP) с помощью алгоритма
+ * Хелда-Карпа (Оптимальное решение).
  *
  * @param graph Указатель на граф.
  * @return TSM_RESULT* если путь не найден NULL. Память для TSM_RESULT*
  * выделяется динамически, следует вызвать free_tsm_result() для освобождения
- * выделенной памяти при завершениии работы с TSM_RESULT*.
- * @note Данная реализация применима для симетричного, неориентированного графа.
+ * выделенной памяти при завершении работы с TSM_RESULT*.
+ * @note Данная реализация применима для семеричного, неориентированного графа.
  */
 TSM_RESULT *solve_tsp_held_karp(Graph *graph) {
   if (!graph || !graph->matrix || !graph->size) return NULL;
@@ -25,7 +41,7 @@ TSM_RESULT *solve_tsp_held_karp(Graph *graph) {
   TSM_RESULT *res = create_tsm_result(size);
   if (!res) return NULL;
 
-    // Общее количество подмножеств городов (2^n)
+  // Общее количество подмножеств городов (2^n)
   const int totalSubsets = 1 << size;
   const int **matrix = get_matrix_graph(graph);
   int graph_matrix[size][size];
@@ -72,8 +88,7 @@ TSM_RESULT *solve_tsp_held_karp(Graph *graph) {
  * @param dest Матрица куда переносятся данные.
  * @param src Матрица источник данных.
  */
-static void matrix_zero_to_default(int size, int dest[size][size],
-                                   const int **src) {
+void matrix_zero_to_default(int size, int dest[size][size], const int **src) {
   for (int i = 0; i < size; i++) {
     for (int j = 0; j < size; j++) {
       dest[i][j] = src[i][j] == 0 ? INF : src[i][j];
@@ -112,7 +127,7 @@ static void fill_dp(int size, int **path, int graph_matrix[size][size],
         int newMask = mask | (1 << v);
         if (dp[mask][u] != INF && graph_matrix[u][v] != INF) {
           dp[newMask][v] =
-              min(dp[newMask][v], safe_add(dp[mask][u], graph_matrix[u][v]));
+              min(dp[newMask][v], dp[mask][u] + graph_matrix[u][v]);
           path[newMask][v] = u;  // Запоминаем, что в v пришли из u
         }
       }

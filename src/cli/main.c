@@ -4,7 +4,7 @@ int main(int argc, char **argv) {
   (void)argc; /* Подавляем argc для -Wextra -Werror(unused-parameter).  */
   initscr();
   keypad(stdscr, TRUE); /* Включить клавиши со стрелками.  */
-  start_color();        /* Включение поддержки цветов.  */
+  start_color(); /* Включение поддержки цветов.  */
   srand(time(NULL));
   /* Инициализация пользовательских цветовых пар.  */
   // init_pair(1, COLOR_BLACK, COLOR_YELLOW);

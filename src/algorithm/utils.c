@@ -56,8 +56,8 @@ int min(int a, int b) { return (a < b) ? a : b; }
  * @return Результат сложения.
  * @note Если сумма превышает или равна INF, возвращается INF.
  */
-int safe_add(int a, int b) {
-  if (a == INF || b == INF) return INF;      // если уже "бесконечность"
-  if (b > 0 && a > INT_MAX - b) return INF;  // проверка на переполнение
-  return a + b;
-}
+// int safe_add(int a, int b) {
+//   if (a == INF || b == INF) return INF;  // если уже "бесконечность"
+//   if (b > 0 && a > INT_MAX - b) return INF;  // проверка на переполнение
+//   return a + b;
+// }

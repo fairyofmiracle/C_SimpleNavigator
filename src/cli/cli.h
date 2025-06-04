@@ -36,7 +36,7 @@ void handle_bfs_dfs(Graph *graph, int mode);
 void handle_shortest_path(Graph *graph);
 void handle_all_pairs_shortest_path(Graph *graph);
 void handle_mst(Graph *graph);
-void handle_tsp();          // – Решение задачи коммивояжёра
+void handle_tsp();  // – Решение задачи коммивояжёра
 void handle_tsp_compare();  // – Сравнение алгоритмов TSP
 void handle_export_to_dot(const Graph *graph);
 
