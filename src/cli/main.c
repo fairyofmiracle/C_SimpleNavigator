@@ -49,7 +49,7 @@ void menu_initializer(char *path) {
     if (current_option == 2) handle_bfs_dfs(graph, MODE_DFS);
     if (current_option == 3) handle_shortest_path(graph);
     if (current_option == 4) handle_all_pairs_shortest_path(graph);
-    // if (current_option == 5) q_learn_prompt(matrix);
+    if (current_option == 5) handle_mst(graph);
     // if (current_option == 6) q_learn_prompt(matrix);
     // if (current_option == 7) q_learn_prompt(matrix);
     if (current_option == 8) handle_export_to_dot(graph);

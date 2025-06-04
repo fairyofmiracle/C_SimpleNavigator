@@ -225,6 +225,7 @@ void handle_all_pairs_shortest_path(Graph* graph) {
     int size = get_size_graph(graph);
     const char* res_title = "Floyd-Warshall Algorithm Traversal Result";
     print_res_matrix(size, res_matrix, res_title);
+    remove_matrix(res_matrix, size);
   }
 }
 
@@ -254,4 +255,22 @@ static void print_res_matrix(int count, int** matrix, const char* res_title) {
   attroff(COLOR_PAIR(2) | A_BOLD);
   mvprintw(LINES - 2, (COLS - 20) / 2, "Press any key to continue...");
   getch();
+}
+
+/**
+ * @brief (minimum spanning tree) Нахождение кратчайшего пути для всех вершин.
+ * @param graph Указатель на граф.
+ */
+void handle_mst(Graph* graph) {
+  int** res_matrix = get_least_spanning_tree(graph);
+  if (!res_matrix) {
+    clear();
+    refresh();
+    show_error("Couldn't get result");
+  } else {
+    int size = get_size_graph(graph);
+    const char* res_title = "Prim's Algorithm - Minimum Spanning Tree";
+    print_res_matrix(size, res_matrix, res_title);
+    remove_matrix(res_matrix, size);
+  }
 }
