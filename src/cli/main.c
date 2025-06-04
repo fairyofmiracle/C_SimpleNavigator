@@ -1,16 +1,17 @@
 #include "cli.h"
 
-int main() {
+int main(int argc, char **argv) {
+  (void)argc; /* Подавляем argc для -Wextra -Werror(unused-parameter).  */
   initscr();
   keypad(stdscr, TRUE); /* Включить клавиши со стрелками.  */
-  start_color(); /* Включение поддержки цветов.  */
+  start_color();        /* Включение поддержки цветов.  */
   srand(time(NULL));
   /* Инициализация пользовательских цветовых пар.  */
   // init_pair(1, COLOR_BLACK, COLOR_YELLOW);
   init_pair(1, COLOR_CYAN, COLOR_BLACK);
   init_pair(2, COLOR_YELLOW, COLOR_BLACK);
   init_pair(3, COLOR_RED, COLOR_BLACK);
-  menu_initializer();
+  menu_initializer(argv[1]);
 
   endwin();
 }
@@ -18,8 +19,8 @@ int main() {
 /**
  * @brief Инициализация главного меню.
  */
-void menu_initializer() {
-  Graph *graph = NULL;
+void menu_initializer(char *path) {
+  Graph *graph = load_graph_from_file(path);
   const char *prompt = "\nUse arrow keys to choose, enter to select\n\n";
   const char *options[] = {"0. Load graph from file",
                            "1. Breadth-First Search (BFS) Traversal",
@@ -46,8 +47,8 @@ void menu_initializer() {
     }
     if (current_option == 1) handle_bfs_dfs(graph, MODE_BFS);
     if (current_option == 2) handle_bfs_dfs(graph, MODE_DFS);
-    // if (current_option == 3) generate_maze_cave_prompt(matrix, MODE_C);
-    // if (current_option == 4) q_learn_prompt(matrix);
+    if (current_option == 3) handle_shortest_path(graph);
+    if (current_option == 4) handle_all_pairs_shortest_path(graph);
     // if (current_option == 5) q_learn_prompt(matrix);
     // if (current_option == 6) q_learn_prompt(matrix);
     // if (current_option == 7) q_learn_prompt(matrix);

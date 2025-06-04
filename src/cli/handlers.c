@@ -3,9 +3,11 @@
 #include "cli.h"
 
 extern int usleep(size_t);
-static int get_start_vertex(int count, int mode);
+static int get_vertex(int count, const char* title);
 static void print_order(int count, int order[], int mode);
+static void print_res_num(int res, const char* res_title);
 static void file_prompt(char filepath[]);
+static void print_res_matrix(int count, int** matrix, const char* title);
 
 /**
  * @brief Загрузить graph из файла.
@@ -32,13 +34,12 @@ void handle_load_graph(Graph** graph) {
  * @param mode Определяет используемый алгоритм MODE_BFS или MODE_DFS.
  */
 void handle_bfs_dfs(Graph* graph, int mode) {
-  int count = get_size_graph(graph);
-  if (count == 0) {
-    show_error("Graph is empty!");
-    return;
-  }
+  int size = get_size_graph(graph);
+  const char* title = (mode == MODE_DFS)
+                          ? "DFS Traversal - Select start vertex"
+                          : "BFS Traversal - Select start vertex";
 
-  int start_vertex = get_start_vertex(count, mode);
+  int start_vertex = get_vertex(size, title);
   if (start_vertex == ESCAPE) return;
 
   int* order = (mode == MODE_DFS) ? depth_first_search(graph, start_vertex)
@@ -50,7 +51,7 @@ void handle_bfs_dfs(Graph* graph, int mode) {
     return;
   }
 
-  print_order(count, order, mode);
+  print_order(size, order, mode);
 
   free(order);
 }
@@ -74,11 +75,11 @@ static void print_order(int count, int order[], int mode) {
 
   attron(COLOR_PAIR(2) | A_BOLD);
   for (int i = 0; i < count; i++) {
-    mvprintw(6, 5 + i * 4, "%d", order[i]);
+    mvprintw(6, 6 + i * 4, "%d", order[i]);
     if (i < count - 1) printw(" > ");
     // Буквенное представление.
-    get_name_vertex(name1, i);
-    mvprintw(8, 5 + i * 4, "%s", name1);
+    get_name_vertex(name1, order[i]);
+    mvprintw(8, 6 + i * 4, "%s", name1);
     if (i < count - 1) printw(" > ");
 
     refresh();
@@ -92,22 +93,19 @@ static void print_order(int count, int order[], int mode) {
 /**
  * @brief Указать номер вершины графа.
  * @param count Количество вершин графа.
- * @param mode Определяет используемый алгоритм MODE_BFS или MODE_DFS.
+ * @param title Строка заголовка.
  */
-static int get_start_vertex(int count, int mode) {
+static int get_vertex(int count, const char* title) {
   int start_vertex = -1;
   while (1) {
     clear();
 
     // Вывод заголовка
-    const char* title = (mode == MODE_DFS)
-                            ? "DFS Traversal - Select start vertex"
-                            : "BFS Traversal - Select start vertex";
     attron(COLOR_PAIR(1) | A_BOLD);
     mvprintw(2, (COLS - strlen(title)) / 2, "%s", title);
     attroff(COLOR_PAIR(1) | A_BOLD);
 
-    mvprintw(4, 5, "Enter start vertex [0-%d] or ESC to cancel:", count - 1);
+    mvprintw(4, 5, "Enter vertex [0-%d] or ESC to cancel:", count - 1);
 
     int ch = getch();
     if (ch == ESCAPE) return ESCAPE;
@@ -168,4 +166,92 @@ static void file_prompt(char filepath[]) {
   refresh();
   printw("Enter the name of the file:");
   getnstr(filepath, FILENAME_MAX - 1);
+}
+
+/**
+ * @brief Нахождение кратчайшего пути.
+ * @param graph Указатель на граф.
+ */
+void handle_shortest_path(Graph* graph) {
+  int size = get_size_graph(graph);
+  const char* title1 =
+      "Dijkstra's Algorithm - Find shortest path between two vertices - Select "
+      "first vertex";
+  const char* title2 =
+      "Dijkstra's Algorithm - Find shortest path between two vertices - Select "
+      "second vertex";
+  const char* res_title = "Dijkstra's Algorithm Traversal Result";
+  const char* no_res_title = "Dijkstra's Algorithm: Path not found";
+  int vertex1 = get_vertex(size, title1);
+  int vertex2 = get_vertex(size, title2);
+  int res = get_shortest_path_between_vertices(graph, vertex1, vertex2);
+  if (res == -1) {
+    print_res_num(res, no_res_title);
+  } else
+    print_res_num(res, res_title);
+}
+
+/**
+ * @brief Вывести в консоль заголовок алгоритма и чесловой результат его работы.
+ * @param res Результат.
+ * @param res_title Строка заголовка.
+ */
+static void print_res_num(int res, const char* res_title) {
+  clear();
+
+  attron(COLOR_PAIR(1) | A_BOLD);
+  mvprintw(2, (COLS - strlen(res_title)) / 2, "%s", res_title);
+  attroff(COLOR_PAIR(1) | A_BOLD);
+
+  attron(COLOR_PAIR(2) | A_BOLD);
+  mvprintw(6, COLS / 2, "%d", res);
+  refresh();
+  attroff(COLOR_PAIR(2) | A_BOLD);
+  mvprintw(LINES - 2, (COLS - 20) / 2, "Press any key to continue...");
+  getch();
+}
+
+/**
+ * @brief Нахождение кратчайшего пути для всех вершин.
+ * @param graph Указатель на граф.
+ */
+void handle_all_pairs_shortest_path(Graph* graph) {
+  int** res_matrix = get_shortest_paths_between_all_vertices(graph);
+  if (!res_matrix) {
+    clear();
+    refresh();
+    show_error("Couldn't get result");
+  } else {
+    int size = get_size_graph(graph);
+    const char* res_title = "Floyd-Warshall Algorithm Traversal Result";
+    print_res_matrix(size, res_matrix, res_title);
+  }
+}
+
+/**
+ * @brief Вывести в консоль заголовок алгоритма и матричный результат его
+ * работы.
+ * @param size Размер матрицы.
+ * @param res Результат.
+ * @param res_title Строка заголовка.
+ */
+static void print_res_matrix(int count, int** matrix, const char* res_title) {
+  clear();
+
+  attron(COLOR_PAIR(1) | A_BOLD);
+  mvprintw(2, (COLS - strlen(res_title)) / 2, "%s", res_title);
+  attroff(COLOR_PAIR(1) | A_BOLD);
+
+  attron(COLOR_PAIR(2) | A_BOLD);
+  for (int i = 0; i < count; i++) {
+    for (int j = 0; j < count; j++) {
+      mvprintw(6 + i, 6 + j * 4, "%d", matrix[i][j] == INF ? -1 : matrix[i][j]);
+
+      refresh();
+      usleep(50000);
+    }
+  }
+  attroff(COLOR_PAIR(2) | A_BOLD);
+  mvprintw(LINES - 2, (COLS - 20) / 2, "Press any key to continue...");
+  getch();
 }
