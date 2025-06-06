@@ -9,6 +9,7 @@ int main() {
                               test_get_least_spanning_tree(),
                               test_tsp_held_karp(),
                               test_tsp_nearest_neighbor(),
+                              test_solve_traveling_salesman_problem(),
                               NULL};
 
   for (int i = 0; algorinhm_tests[i] != NULL; i++) {

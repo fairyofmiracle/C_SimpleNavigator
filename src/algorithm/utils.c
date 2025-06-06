@@ -10,21 +10,14 @@
  * освободить память функцией free_tsm_result().
  */
 TSM_RESULT *create_tsm_result(int size) {
-  if (size < 1) {
-    fprintf(stderr, "Error: siae less than 1\n");
-    return NULL;
-  }
+  if (size < 1) return NULL;
 
   TSM_RESULT *tsm_result = (TSM_RESULT *)calloc(1, sizeof(TSM_RESULT));
-  if (tsm_result == NULL) {
-    errno = ENOMEM;
-    return NULL;
-  }
+  if (tsm_result == NULL) return NULL;
 
   tsm_result->vertices = (int *)calloc(size + 1, sizeof(int));
   if (tsm_result->vertices == NULL) {
     free(tsm_result);
-    errno = ENOMEM;
     return NULL;
   }
   return tsm_result;

@@ -17,6 +17,7 @@
 
 #include "../graph/graph.h"
 #include "graph_algorithms.h"
+#include "utils.h"
 
 static int get_result(int size, int **path, int graph_matrix[size][size],
                       int **dp, TSM_RESULT *res);
