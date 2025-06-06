@@ -50,7 +50,7 @@ START_TEST(test_dijkstra_no_path) {
 END_TEST
 
 START_TEST(test_dijkstra_invalid_input) {
-  Graph* null_graph = NULL;
+  const Graph* null_graph = NULL;
   int d = get_shortest_path_between_vertices(null_graph, 0, 1);
   ck_assert_int_eq(d, -1);
 

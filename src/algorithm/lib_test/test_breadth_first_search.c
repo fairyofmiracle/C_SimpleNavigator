@@ -3,16 +3,13 @@
 #define NAME_BFS_FILE "lib_test/bfs_graph.txt"
 
 #define STR_BFS_GRAPH "4\n0 1 0 1\n1 0 1 1\n0 1 0 1\n1 1 1 0\n"
-#define EXPECTED_BFS_ORDER \
-  { 0, 1, 3, 2 }
+#define EXPECTED_BFS_ORDER {0, 1, 3, 2}
 
 #define STR_BFS_DIGRAPH "4\n0 1 0 0\n0 0 1 0\n0 0 0 1\n0 0 0 0\n"
-#define EXPECTED_BFS_DIGRAPH_ORDER \
-  { 0, 1, 2, 3 }
+#define EXPECTED_BFS_DIGRAPH_ORDER {0, 1, 2, 3}
 
 #define STR_BFS_DISCONNECTED "4\n0 1 0 0\n1 0 0 0\n0 0 0 0\n0 0 0 0\n"
-#define EXPECTED_BFS_DISCONNECTED_ORDER \
-  { 0, 1 }
+#define EXPECTED_BFS_DISCONNECTED_ORDER {0, 1}
 
 START_TEST(test_bfs_basic) {
   FILE* f = fopen(NAME_BFS_FILE, "w");
@@ -78,7 +75,7 @@ START_TEST(test_bfs_disconnected_graph) {
 END_TEST
 
 START_TEST(test_bfs_invalid_input) {
-  Graph* null_graph = NULL;
+  const Graph* null_graph = NULL;
   int* result = breadth_first_search(null_graph, 0);
   ck_assert_ptr_null(result);
 

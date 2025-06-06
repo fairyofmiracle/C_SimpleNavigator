@@ -28,7 +28,7 @@
  * @note Память под возвращаемый массив выделяется динамически.
  *       После использования её необходимо освободить вручную.
  */
-int* depth_first_search(Graph* graph, int start_vertex) {
+int* depth_first_search(const Graph* graph, int start_vertex) {
   if (!graph) return NULL;
 
   int size_graph = get_size_graph(graph);

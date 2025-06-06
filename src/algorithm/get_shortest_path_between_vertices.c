@@ -24,7 +24,8 @@
  * @return Наименьшее расстояние между двумя вершинами, либо -1, если путь
  * отсутствует.
  */
-int get_shortest_path_between_vertices(Graph* graph, int vertex1, int vertex2) {
+int get_shortest_path_between_vertices(const Graph* graph, int vertex1,
+                                       int vertex2) {
   if (!graph) return -1;
 
   int size = get_size_graph(graph);

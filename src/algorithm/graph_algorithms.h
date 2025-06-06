@@ -19,20 +19,21 @@ typedef struct tsm_result {
   double distance;
 } TSM_RESULT;
 
-int* depth_first_search(Graph* graph, int start_vertex);
+int* depth_first_search(const Graph* graph, int start_vertex);
 
-int* breadth_first_search(Graph* graph, int start_vertex);
+int* breadth_first_search(const Graph* graph, int start_vertex);
 
-int get_shortest_path_between_vertices(Graph* graph, int vertex1, int vertex2);
+int get_shortest_path_between_vertices(const Graph* graph, int vertex1,
+                                       int vertex2);
 
-int** get_shortest_paths_between_all_vertices(Graph* graph);
+int** get_shortest_paths_between_all_vertices(const Graph* graph);
 
-int** get_least_spanning_tree(Graph* graph);
+int** get_least_spanning_tree(const Graph* graph);
 
 TSM_RESULT* solve_traveling_salesman_problem(const Graph* graph);
 
-TSM_RESULT* solve_tsp_nearest_neighbor(Graph* graph);
+TSM_RESULT* solve_tsp_nearest_neighbor(const Graph* graph);
 
-TSM_RESULT* solve_tsp_held_karp(Graph* graph);
+TSM_RESULT* solve_tsp_held_karp(const Graph* graph);
 
 #endif  // _GRAPH_ALGORITHMS_H

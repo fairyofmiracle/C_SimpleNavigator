@@ -25,18 +25,18 @@
 extern int nanosleep(const struct timespec *__requested_time,
                      struct timespec *__remaining);
 
-void menu_initializer(char *path);
+void menu_initializer(const char *path);
 int key_prompt(const char *prompt);
 void show_error(const char *message);
 int option_select(const char *prompt, int count_opt, const char **options);
 int get_file_path(char path_file[], char mode);
 
 void handle_load_graph(Graph **graph);
-void handle_bfs_dfs(Graph *graph, int mode);
-void handle_shortest_path(Graph *graph);
-void handle_all_pairs_shortest_path(Graph *graph);
-void handle_mst(Graph *graph);
-void handle_tsp();  // – Решение задачи коммивояжёра
+void handle_bfs_dfs(const Graph *graph, int mode);
+void handle_shortest_path(const Graph *graph);
+void handle_all_pairs_shortest_path(const Graph *graph);
+void handle_mst(const Graph *graph);
+void handle_tsp();          // – Решение задачи коммивояжёра
 void handle_tsp_compare();  // – Сравнение алгоритмов TSP
 void handle_export_to_dot(const Graph *graph);
 

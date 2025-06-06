@@ -21,7 +21,7 @@
  * @return Матрица смежности MST (int**), или NULL при ошибке.
  *         Память необходимо освободить с помощью remove_matrix().
  */
-int** get_least_spanning_tree(Graph* graph) {
+int** get_least_spanning_tree(const Graph* graph) {
   if (!graph) return NULL;
 
   int size = get_size_graph(graph);

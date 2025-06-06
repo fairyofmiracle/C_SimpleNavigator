@@ -33,7 +33,7 @@ void handle_load_graph(Graph** graph) {
  * @param graph Указатель на граф.
  * @param mode Определяет используемый алгоритм MODE_BFS или MODE_DFS.
  */
-void handle_bfs_dfs(Graph* graph, int mode) {
+void handle_bfs_dfs(const Graph* graph, int mode) {
   int size = get_size_graph(graph);
   const char* title = (mode == MODE_DFS)
                           ? "DFS Traversal - Select start vertex"
@@ -172,7 +172,7 @@ static void file_prompt(char filepath[]) {
  * @brief Нахождение кратчайшего пути.
  * @param graph Указатель на граф.
  */
-void handle_shortest_path(Graph* graph) {
+void handle_shortest_path(const Graph* graph) {
   int size = get_size_graph(graph);
   const char* title1 =
       "Dijkstra's Algorithm - Find shortest path between two vertices - Select "
@@ -180,15 +180,13 @@ void handle_shortest_path(Graph* graph) {
   const char* title2 =
       "Dijkstra's Algorithm - Find shortest path between two vertices - Select "
       "second vertex";
-  const char* res_title = "Dijkstra's Algorithm Traversal Result";
-  const char* no_res_title = "Dijkstra's Algorithm: Path not found";
   int vertex1 = get_vertex(size, title1);
   int vertex2 = get_vertex(size, title2);
   int res = get_shortest_path_between_vertices(graph, vertex1, vertex2);
   if (res == -1) {
-    print_res_num(res, no_res_title);
+    print_res_num(res, "Dijkstra's Algorithm: Path not found");
   } else
-    print_res_num(res, res_title);
+    print_res_num(res, "Dijkstra's Algorithm Traversal Result");
 }
 
 /**
@@ -215,7 +213,7 @@ static void print_res_num(int res, const char* res_title) {
  * @brief Нахождение кратчайшего пути для всех вершин.
  * @param graph Указатель на граф.
  */
-void handle_all_pairs_shortest_path(Graph* graph) {
+void handle_all_pairs_shortest_path(const Graph* graph) {
   int** res_matrix = get_shortest_paths_between_all_vertices(graph);
   if (!res_matrix) {
     clear();
@@ -261,7 +259,7 @@ static void print_res_matrix(int count, int** matrix, const char* res_title) {
  * @brief (minimum spanning tree) Нахождение кратчайшего пути для всех вершин.
  * @param graph Указатель на граф.
  */
-void handle_mst(Graph* graph) {
+void handle_mst(const Graph* graph) {
   int** res_matrix = get_least_spanning_tree(graph);
   if (!res_matrix) {
     clear();

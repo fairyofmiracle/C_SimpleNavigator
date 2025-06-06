@@ -38,7 +38,7 @@ static int build_path(int size, int graph_matrix[size][size], TSM_RESULT* res);
  * выделяется динамически, следует вызвать free_tsm_result() для освобождения
  * выделенной памяти при завершении работы с TSM_RESULT*.
  */
-TSM_RESULT* solve_tsp_nearest_neighbor(Graph* graph) {
+TSM_RESULT* solve_tsp_nearest_neighbor(const Graph* graph) {
   if (!graph || !graph->matrix || !graph->size) return NULL;
 
   const int size = get_size_graph(graph);

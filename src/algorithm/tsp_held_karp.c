@@ -34,7 +34,7 @@ static void fill_dp(int size, int **path, int graph_matrix[size][size],
  * выделенной памяти при завершении работы с TSM_RESULT*.
  * @note Данная реализация применима для семеричного, неориентированного графа.
  */
-TSM_RESULT *solve_tsp_held_karp(Graph *graph) {
+TSM_RESULT *solve_tsp_held_karp(const Graph *graph) {
   if (!graph || !graph->matrix || !graph->size) return NULL;
 
   const int size = get_size_graph(graph);

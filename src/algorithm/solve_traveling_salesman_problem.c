@@ -55,7 +55,7 @@ static void chose_next_vertex(int size, int current_city,
                               const int** graph_matrix, Ant* ant);
 static void pheromone_process(int size, double** pheromone, Ant** ants);
 static void update_best_path(int size, double* best_distance, int best_path[],
-                             Ant* ant);
+                             const Ant* ant);
 static void conect_last_first_vertex(int size, const int** graph_matrix,
                                      Ant* ant);
 
@@ -163,7 +163,7 @@ static int main_loop(int size, int best_path[], double* best_distance,
  * @param ant Указатель на муравья.
  */
 static void update_best_path(int size, double* best_distance, int best_path[],
-                             Ant* ant) {
+                             const Ant* ant) {
   // Обновляем лучший найденный путь
   if (ant->path_distance < *best_distance) {
     *best_distance = ant->path_distance;

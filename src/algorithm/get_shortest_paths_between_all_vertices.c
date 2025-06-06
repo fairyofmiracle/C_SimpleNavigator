@@ -23,7 +23,7 @@
  *       Память выделяется динамически, необходимо вызвать remove_matrix() после
  * использования.
  */
-int** get_shortest_paths_between_all_vertices(Graph* graph) {
+int** get_shortest_paths_between_all_vertices(const Graph* graph) {
   if (!graph) return NULL;
 
   int size = get_size_graph(graph);

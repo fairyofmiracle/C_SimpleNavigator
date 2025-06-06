@@ -2,16 +2,13 @@
 
 #define NAME_DFS_FILE "lib_test/dfs_graph.txt"
 #define STR_DFS_GRAPH "4\n0 1 0 1\n1 0 1 1\n0 1 0 1\n1 1 1 0\n"
-#define EXPECTED_DFS_ORDER \
-  { 0, 1, 2, 3 }
+#define EXPECTED_DFS_ORDER {0, 1, 2, 3}
 
 #define STR_DFS_DIGRAPH "4\n0 1 0 0\n0 0 1 0\n0 0 0 1\n0 0 0 0\n"
-#define EXPECTED_DFS_DIGRAPH_ORDER \
-  { 0, 1, 2, 3 }
+#define EXPECTED_DFS_DIGRAPH_ORDER {0, 1, 2, 3}
 
 #define STR_DFS_DISCONNECTED "4\n0 1 0 0\n1 0 0 0\n0 0 0 0\n0 0 0 0\n"
-#define EXPECTED_DFS_DISCONNECTED_ORDER \
-  { 0, 1 }
+#define EXPECTED_DFS_DISCONNECTED_ORDER {0, 1}
 
 START_TEST(test_depth_first_search_basic) {
   FILE* f = fopen(NAME_DFS_FILE, "w");
@@ -77,7 +74,7 @@ START_TEST(test_dfs_disconnected_graph) {
 END_TEST
 
 START_TEST(test_dfs_invalid_input) {
-  Graph* null_graph = NULL;
+  const Graph* null_graph = NULL;
   int* result = depth_first_search(null_graph, 0);
   ck_assert_ptr_null(result);
 
