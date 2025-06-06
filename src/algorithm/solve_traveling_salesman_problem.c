@@ -37,6 +37,8 @@ typedef struct {
   int* visited;  // Массив посещенных вершин (0 - не посещена, 1 - посещена)
 } Ant;
 
+static int main_loop(int size, int best_path[], double* best_distance,
+                     double** pheromone, Ant** ants, const Graph* graph);
 static Ant** init_ant_colony(int size);
 static void free_ant_colony(Ant** ant_colony);
 static void path_to_standart_view(int size, int path[]);
@@ -51,6 +53,11 @@ static void get_probabilities(int size, int current_city,
 static void chose_next_vertex(int size, int current_city,
                               const double probabilities[],
                               const int** graph_matrix, Ant* ant);
+static void pheromone_process(int size, double** pheromone, Ant** ants);
+static void update_best_path(int size, double* best_distance, int best_path[],
+                             Ant* ant);
+static void conect_last_first_vertex(int size, const int** graph_matrix,
+                                     Ant* ant);
 
 /**
  * @brief Решает задачу коммивояжера с помощью муравьиного алгоритма (ACO)
@@ -65,9 +72,6 @@ TSM_RESULT* solve_traveling_salesman_problem(const Graph* graph) {
   if (!graph || !graph->matrix || !graph->size) return NULL;
 
   const int size = get_size_graph(graph);
-  int i, j, iter, ant_idx;
-  // int next_city = -1;
-  int status = 0;
   double best_distance = DBL_MAX;
   int best_path[size + 1];
 
@@ -82,13 +86,43 @@ TSM_RESULT* solve_traveling_salesman_problem(const Graph* graph) {
     return NULL;
   }
 
-  // Основной цикл алгоритма
+  int status =
+      main_loop(size, best_path, &best_distance, pheromone, ants, graph);
+
+  free_pheromone(pheromone, size);
+  free_ant_colony(ants);
+
+  // Создаем и возвращаем результат
+  if (status) return NULL;
+  TSM_RESULT* result = create_tsm_result(size);
+  if (result) {
+    path_to_standart_view(size, best_path);
+    for (int i = 0; i < size + 1; i++) result->vertices[i] = best_path[i];
+    result->distance = best_distance;
+  }
+
+  return result;
+}
+
+/**
+ * @brief Главный цикл вычисления пути.
+ *
+ * @param size Размер графа.
+ * @param best_path Массив с цершинами наикратчайшего пути.
+ * @param best_distance Указатель на минимальное растояние.
+ * @param pheromone Таблица феромонов.
+ * @param ants Указатель на колонию муравьёв.
+ * @param graph Указатель на граф.
+ */
+static int main_loop(int size, int best_path[], double* best_distance,
+                     double** pheromone, Ant** ants, const Graph* graph) {
+  int status = 0;
   const int** graph_matrix = get_matrix_graph(graph);
-  for (iter = 0; iter < MAX_ITER && !status; iter++) {
+  for (int iter = 0; iter < MAX_ITER && !status; iter++) {
     reset_ants(size, ants);
 
     // Построение путей для каждого муравья
-    for (ant_idx = 0; ant_idx < ANT_COUNT && !status; ant_idx++) {
+    for (int ant_idx = 0; ant_idx < ANT_COUNT && !status; ant_idx++) {
       Ant* ant = ants[ant_idx];
 
       // Пока муравей не посетил все вершины.
@@ -107,70 +141,49 @@ TSM_RESULT* solve_traveling_salesman_problem(const Graph* graph) {
         chose_next_vertex(size, current_city, probabilities, graph_matrix, ant);
       }
 
-      // Если существуют недоступные вершины остановить цикл.
-      if (status) break;
-
-      // Добавляем путь обратно в начальный город только для валидных путей
-      int last_city = ant->path[size - 1];
-      int first_city = ant->path[0];
-      if (graph_matrix[last_city][first_city] > 0) {
-        ant->path_distance += graph_matrix[last_city][first_city];
-      } else {
-        // Если нет обратного пути, маршрут невалиден
-        status = -1;
-        continue;
-      }
-
-      // Обновляем лучший найденный путь
-      if (ant->path_distance < best_distance) {
-        best_distance = ant->path_distance;
-        memcpy(best_path, ant->path, (size) * sizeof(int));
+      // Если существуют доступные вершины.
+      if (!status) {
+        conect_last_first_vertex(size, graph_matrix, ant);
+        update_best_path(size, best_distance, best_path, ant);
       }
     }
 
-    // Если существуют недоступные вершины остановить цикл.
-    if (status) break;
-
-    // Испарение феромонов
-    for (i = 0; i < size; i++) {
-      for (j = 0; j < size; j++) {
-        pheromone[i][j] *= (1.0 - RHO);
-      }
-    }
-
-    // Обновление феромонов на путях муравьев
-    for (ant_idx = 0; ant_idx < ANT_COUNT; ant_idx++) {
-      Ant* ant = ants[ant_idx];
-      double added_pheromone = Q / ant->path_distance;
-
-      for (i = 0; i < size - 1; i++) {
-        int city1 = ant->path[i];
-        int city2 = ant->path[i + 1];
-        pheromone[city1][city2] += added_pheromone;
-        pheromone[city2][city1] += added_pheromone;
-      }
-
-      // Добавляем феромон на путь от последнего города к первому
-      int last_city = ant->path[size - 1];
-      int first_city = ant->path[0];
-      pheromone[last_city][first_city] += added_pheromone;
-      pheromone[first_city][last_city] += added_pheromone;
-    }
+    // Если существуют доступные вершины.
+    if (!status) pheromone_process(size, pheromone, ants);
   }
+  return status;
+}
 
-  free_pheromone(pheromone, size);
-  free_ant_colony(ants);
-
-  // Создаем и возвращаем результат
-  if (status) return NULL;
-  TSM_RESULT* result = create_tsm_result(size);
-  if (result) {
-    path_to_standart_view(size, best_path);
-    for (i = 0; i < size + 1; i++) result->vertices[i] = best_path[i];
-    result->distance = best_distance;
+/**
+ * @brief Обновление феромоновых троп.
+ *
+ * @param size Размер графа.
+ * @param best_distance Указатель на минимальное растояние.
+ * @param best_path Массив с цершинами наикратчайшего пути.
+ * @param ant Указатель на муравья.
+ */
+static void update_best_path(int size, double* best_distance, int best_path[],
+                             Ant* ant) {
+  // Обновляем лучший найденный путь
+  if (ant->path_distance < *best_distance) {
+    *best_distance = ant->path_distance;
+    memcpy(best_path, ant->path, (size) * sizeof(int));
   }
+}
 
-  return result;
+/**
+ * @brief Обновление феромоновых троп.
+ *
+ * @param size Размер графа.
+ * @param graph_matrix Таблица смежности графа.
+ * @param ant Указатель на муравья.
+ */
+static void conect_last_first_vertex(int size, const int** graph_matrix,
+                                     Ant* ant) {
+  // Добавляем путь из последней вершины в первую.
+  int last_city = ant->path[size - 1];
+  int first_city = ant->path[0];
+  ant->path_distance += graph_matrix[last_city][first_city];
 }
 
 /**
@@ -401,8 +414,8 @@ static void chose_next_vertex(int size, int current_city,
     }
   }
 
-  // Если не удалось выбрать город (из-за округления), выбираем первый
-  // доступный.
+  // Если не удалось выбрать вершину (из-за округления), выбираем первую
+  // доступную.
   if (i == size) {
     for (i = 0; i < size; i++) {
       if (!ant->visited[i] && graph_matrix[current_city][i] > 0) {
@@ -412,8 +425,43 @@ static void chose_next_vertex(int size, int current_city,
     }
   }
 
-  // Добавляем город в путь.
+  // Добавляем вершину в путь.
   ant->path[ant->path_length++] = next_vertex;
   ant->visited[next_vertex] = 1;
   ant->path_distance += graph_matrix[current_city][next_vertex];
+}
+
+/**
+ * @brief Обновление феромоновых троп.
+ *
+ * @param size Размер графа.
+ * @param pheromone Таблица феромонов.
+ * @param antы Указатель на колонию муравльёв.
+ */
+static void pheromone_process(int size, double** pheromone, Ant** ants) {
+  // Испарение феромонов
+  for (int i = 0; i < size; i++) {
+    for (int j = 0; j < size; j++) {
+      pheromone[i][j] *= (1.0 - RHO);
+    }
+  }
+
+  // Обновление феромонов на путях муравьев
+  for (int ant_idx = 0; ant_idx < ANT_COUNT; ant_idx++) {
+    Ant* ant = ants[ant_idx];
+    double added_pheromone = Q / ant->path_distance;
+
+    for (int i = 0; i < size - 1; i++) {
+      int city1 = ant->path[i];
+      int city2 = ant->path[i + 1];
+      pheromone[city1][city2] += added_pheromone;
+      pheromone[city2][city1] += added_pheromone;
+    }
+
+    // Добавляем феромон на путь от последнего города к первому
+    int last_city = ant->path[size - 1];
+    int first_city = ant->path[0];
+    pheromone[last_city][first_city] += added_pheromone;
+    pheromone[first_city][last_city] += added_pheromone;
+  }
 }

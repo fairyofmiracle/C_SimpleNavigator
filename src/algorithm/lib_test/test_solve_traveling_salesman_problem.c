@@ -33,10 +33,6 @@ START_TEST(test_normal_work_size_5) {
   for (int i = 0; i < SIZE_5; i++) vertex_sum += set[i];
   ck_assert_int_eq(vertex_sum, SIZE_5);
 
-  printf("%d\n", (int)res->distance);
-  for (int i = 0; i < SIZE_5 + 1; i++) printf("%d-", res->vertices[i]);
-  printf("\n");
-
   free_tsm_result(res);
   free_graph(graph);
 }
