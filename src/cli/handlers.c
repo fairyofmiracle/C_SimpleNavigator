@@ -1,8 +1,5 @@
-#include <unistd.h>
-
 #include "cli.h"
 
-extern int usleep(size_t);
 static int get_vertex(int count, const char* title);
 static void print_order(int count, int order[], int mode);
 static void print_res_num(int res, const char* res_title);
@@ -275,6 +272,11 @@ void handle_mst(const Graph* graph) {
   }
 }
 
+/**
+ * @brief Обработцик представления задачи комивояжёра.
+ * @param graph Указатель на граф.
+ * @return Количество итераций.
+ */
 void handle_tsp(const Graph* graph) {
   TSM_RESULT* res = NULL;
   const char* prompt = "\nUse arrow keys to choose, enter to select\n\n";

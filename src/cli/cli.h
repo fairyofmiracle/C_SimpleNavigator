@@ -1,11 +1,15 @@
 #ifndef CLI_H
 #define CLI_H
 
-#include <dirent.h>
+#include <dirent.h>  // Pабота с каталогами (чтение содержимого, поиск файлов).
 #include <ncurses.h>
 #include <stdio.h>
-#include <sys/stat.h>
+#include <stdlib.h>
+#include <sys/stat.h>  // Получение информации о файлах (права доступа, размер, тип).
+#include <sys/types.h>  // Oпределение типов данных (используется вместе с stat.h и dirent.h).
+#include <sys/wait.h>  // Управление дочерними процессами (ожидание завершения, статус).
 #include <time.h>
+#include <unistd.h>  // POSIX-функции (вызовы fork, exec, sleep, работа с файловыми дескрипторами).
 
 #include "../algorithm/graph_algorithms.h"
 
@@ -24,6 +28,7 @@
 
 extern int nanosleep(const struct timespec *__requested_time,
                      struct timespec *__remaining);
+extern int usleep(size_t);
 extern void free_tsm_result(TSM_RESULT *);
 
 void menu_initializer(const char *path);
@@ -38,7 +43,7 @@ void handle_shortest_path(const Graph *graph);
 void handle_all_pairs_shortest_path(const Graph *graph);
 void handle_mst(const Graph *graph);
 void handle_tsp(const Graph *graph);
-void handle_tsp_compare();  // – Сравнение алгоритмов TSP
+void handle_tsp_compare(const Graph *graph);
 void handle_export_to_dot(const Graph *graph);
 
 #endif

@@ -51,7 +51,7 @@ void menu_initializer(const char *path) {
     if (current_option == 4) handle_all_pairs_shortest_path(graph);
     if (current_option == 5) handle_mst(graph);
     if (current_option == 6) handle_tsp(graph);
-    // if (current_option == 7) q_learn_prompt(matrix);
+    if (current_option == 7) handle_tsp_compare(graph);
     if (current_option == 8) handle_export_to_dot(graph);
 
     clear();
