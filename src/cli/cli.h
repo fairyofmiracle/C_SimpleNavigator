@@ -24,6 +24,7 @@
 
 extern int nanosleep(const struct timespec *__requested_time,
                      struct timespec *__remaining);
+extern void free_tsm_result(TSM_RESULT *);
 
 void menu_initializer(const char *path);
 int key_prompt(const char *prompt);
@@ -36,7 +37,7 @@ void handle_bfs_dfs(const Graph *graph, int mode);
 void handle_shortest_path(const Graph *graph);
 void handle_all_pairs_shortest_path(const Graph *graph);
 void handle_mst(const Graph *graph);
-void handle_tsp();          // – Решение задачи коммивояжёра
+void handle_tsp(const Graph *graph);
 void handle_tsp_compare();  // – Сравнение алгоритмов TSP
 void handle_export_to_dot(const Graph *graph);
 

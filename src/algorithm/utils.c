@@ -42,15 +42,3 @@ void free_tsm_result(TSM_RESULT *result) {
  * @return Меньшее чилсо.
  */
 int min(int a, int b) { return (a < b) ? a : b; }
-
-/**
- * @brief Функция безопасного сложения.
- * @param a, b Складываемые числа.
- * @return Результат сложения.
- * @note Если сумма превышает или равна INF, возвращается INF.
- */
-// int safe_add(int a, int b) {
-//   if (a == INF || b == INF) return INF;  // если уже "бесконечность"
-//   if (b > 0 && a > INT_MAX - b) return INF;  // проверка на переполнение
-//   return a + b;
-// }

@@ -8,6 +8,8 @@ static void print_order(int count, int order[], int mode);
 static void print_res_num(int res, const char* res_title);
 static void file_prompt(char filepath[]);
 static void print_res_matrix(int count, int** matrix, const char* title);
+static void print_res_tsm(int count, const TSM_RESULT* res,
+                          const char* result_title);
 
 /**
  * @brief Загрузить graph из файла.
@@ -202,7 +204,7 @@ static void print_res_num(int res, const char* res_title) {
   attroff(COLOR_PAIR(1) | A_BOLD);
 
   attron(COLOR_PAIR(2) | A_BOLD);
-  mvprintw(6, COLS / 2, "%d", res);
+  mvprintw(6, 6, "distance: %d", res);
   refresh();
   attroff(COLOR_PAIR(2) | A_BOLD);
   mvprintw(LINES - 2, (COLS - 20) / 2, "Press any key to continue...");
@@ -271,4 +273,72 @@ void handle_mst(const Graph* graph) {
     print_res_matrix(size, res_matrix, res_title);
     remove_matrix(res_matrix, size);
   }
+}
+
+void handle_tsp(const Graph* graph) {
+  TSM_RESULT* res = NULL;
+  const char* prompt = "\nUse arrow keys to choose, enter to select\n\n";
+  const char* options[] = {"0. Ant Colony Optimization",
+                           "1. Held-Karp Algorithm", "2. Nearest Neighbor",
+                           "9. Exit"};
+
+  int count_opt = sizeof(options) / sizeof(*options);
+  int current_option = 0;
+  /* Программа активна пока не будет выбран последний пункт меню (Exit).  */
+  while (current_option != count_opt - 1) {
+    current_option = option_select(prompt, count_opt, options);
+
+    if (current_option == 0) res = solve_traveling_salesman_problem(graph);
+    if (current_option == 1) res = solve_tsp_held_karp(graph);
+    if (current_option == 2) res = solve_tsp_nearest_neighbor(graph);
+    if (current_option == count_opt - 1) break;
+
+    if (!res) {
+      clear();
+      refresh();
+      show_error("Couldn't get result");
+    } else {
+      int size = get_size_graph(graph);
+      print_res_tsm(size, res, options[current_option]);
+      free_tsm_result(res);
+      res = NULL;
+    }
+  }
+}
+
+/**
+ * @brief Вывести список посещенных вершин в двух вариантах: числовом и
+ * буквенном. Вывести дистанцию пути.
+ * @param count Количество вершин графа.
+ * @param res Результат содержащий длинну всего пути и посещенные вершины.
+ * @param result_title Заголовок результата.
+ */
+static void print_res_tsm(int count, const TSM_RESULT* res,
+                          const char* result_title) {
+  char name1[NAME_SIZE + 1] = {0};
+  count++;
+  int num_line = 2;
+  int num_col = 6;
+  clear();
+
+  attron(COLOR_PAIR(1) | A_BOLD);
+  mvprintw(num_line, (COLS - strlen(result_title)) / 2, "%s", result_title);
+  attroff(COLOR_PAIR(1) | A_BOLD);
+
+  attron(COLOR_PAIR(2) | A_BOLD);
+  mvprintw(num_line + 4, num_col, "distance: %d", (int)res->distance);
+  for (int i = 0; i < count; i++) {
+    mvprintw(num_line + 6, num_col + i * 4, "%d", res->vertices[i]);
+    if (i < count - 1) printw(" > ");
+    // Буквенное представление.
+    get_name_vertex(name1, res->vertices[i]);
+    mvprintw(num_line + 8, num_col + i * 4, "%s", name1);
+    if (i < count - 1) printw(" > ");
+
+    refresh();
+    usleep(100000);
+  }
+  attroff(COLOR_PAIR(2) | A_BOLD);
+  mvprintw(LINES - 2, (COLS - 20) / 2, "Press any key to continue...");
+  getch();
 }
