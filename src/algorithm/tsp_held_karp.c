@@ -35,7 +35,7 @@ static void fill_dp(int size, int **path, int graph_matrix[size][size],
  * @note Данная реализация применима для семеричного, неориентированного графа.
  */
 TSM_RESULT *solve_tsp_held_karp(const Graph *graph) {
-  if (!graph || !graph->matrix || !graph->size) return NULL;
+  if (!graph || !graph->matrix || graph->size <= 1) return NULL;
 
   const int size = get_size_graph(graph);
 
@@ -80,21 +80,6 @@ TSM_RESULT *solve_tsp_held_karp(const Graph *graph) {
   remove_matrix(path, totalSubsets);
 
   return res;
-}
-
-/**
- * @brief Копирует матрицы с заменой нулевых значений на INF.
- *
- * @param size Количество вершин графа.
- * @param dest Матрица куда переносятся данные.
- * @param src Матрица источник данных.
- */
-void matrix_zero_to_default(int size, int dest[size][size], const int **src) {
-  for (int i = 0; i < size; i++) {
-    for (int j = 0; j < size; j++) {
-      dest[i][j] = src[i][j] == 0 ? INF : src[i][j];
-    }
-  }
 }
 
 /**
@@ -149,13 +134,13 @@ static void fill_dp(int size, int **path, int graph_matrix[size][size],
  */
 static int get_result(int size, int **path, int graph_matrix[size][size],
                       int **dp, TSM_RESULT *res) {
-  // Находим минимальную стоимость и последний город
-  int last_city = -1;
-  int full_mask = (1 << size) - 1;
+  const int full_mask = (1 << size) - 1;
   int minCost = INF;
+  int last_city = -1;
 
+  // Находим город с минимальной стоимостью возврата в начальную точку
   for (int i = 1; i < size; i++) {
-    if (dp[full_mask][i] != INF && graph_matrix[i][0] != 0) {
+    if (dp[full_mask][i] != INF && graph_matrix[i][0] != INF) {
       int totalCost = dp[full_mask][i] + graph_matrix[i][0];
       if (totalCost < minCost) {
         minCost = totalCost;
@@ -164,24 +149,28 @@ static int get_result(int size, int **path, int graph_matrix[size][size],
     }
   }
 
-  // Проверка на наличие решения
   if (minCost == INF || last_city == -1) return -1;
 
   res->distance = minCost;
 
-  // Восстанавливаем маршрут
+  // Восстанавливаем маршрут в обратном порядке
   int current_mask = full_mask;
   int current_city = last_city;
   int route_length = size;
 
-  // Заполняем маршрут с конца
-  res->vertices[route_length--] = 0;  // Замыкаем цикл
-  while (current_mask != 1) {
-    res->vertices[route_length--] = current_city;
+  // Начинаем с конца (предпоследний город перед возвратом в 0)
+  res->vertices[route_length--] = 0;  // Замыкаем цикл (возвращаемся в 0)
+  res->vertices[route_length--] = current_city;
+
+  // Продолжаем восстановление пути
+  while (route_length >= 0) {
     int prev_city = path[current_mask][current_city];
-    current_mask ^= (1 << current_city);
+    if (prev_city == -1) break;  // Достигли начала
+
+    current_mask &= ~(1 << current_city);  // Удаляем текущий город из маски
     current_city = prev_city;
+    res->vertices[route_length--] = current_city;
   }
-  res->vertices[0] = 0;  // Начинаем с города 0
+
   return 0;
 }

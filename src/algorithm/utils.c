@@ -42,3 +42,18 @@ void free_tsm_result(TSM_RESULT *result) {
  * @return Меньшее чилсо.
  */
 int min(int a, int b) { return (a < b) ? a : b; }
+
+/**
+ * @brief Копирует матрицы с заменой нулевых значений на INF.
+ *
+ * @param size Количество вершин графа.
+ * @param dest Матрица куда переносятся данные.
+ * @param src Матрица источник данных.
+ */
+void matrix_zero_to_default(int size, int dest[size][size], const int **src) {
+  for (int i = 0; i < size; i++) {
+    for (int j = 0; j < size; j++) {
+      dest[i][j] = src[i][j] == 0 ? INF : src[i][j];
+    }
+  }
+}

@@ -39,7 +39,7 @@ static int build_path(int size, int graph_matrix[size][size], TSM_RESULT* res);
  * выделенной памяти при завершении работы с TSM_RESULT*.
  */
 TSM_RESULT* solve_tsp_nearest_neighbor(const Graph* graph) {
-  if (!graph || !graph->matrix || !graph->size) return NULL;
+  if (!graph || !graph->matrix || graph->size <= 1) return NULL;
 
   const int size = get_size_graph(graph);
   TSM_RESULT* res = create_tsm_result(size);
@@ -83,7 +83,8 @@ static int build_path(int size, int graph_matrix[size][size], TSM_RESULT* res) {
 
     // Поиск ближайшего непосещенного соседа
     for (int j = 0; j < size; j++) {
-      if (!visited[j] && graph_matrix[current_vertex][j] < min_distance) {
+      if (!visited[j] && graph_matrix[current_vertex][j] != INF &&
+          graph_matrix[current_vertex][j] < min_distance) {
         min_distance = graph_matrix[current_vertex][j];
         nearest_vertex = j;
       }
@@ -100,6 +101,7 @@ static int build_path(int size, int graph_matrix[size][size], TSM_RESULT* res) {
   }
 
   // Замыкаем цикл - возвращаемся в начальную вершину
+  if (graph_matrix[current_vertex][res->vertices[0]] == INF) return -1;
   res->vertices[size] = res->vertices[0];
   res->distance += graph_matrix[current_vertex][res->vertices[0]];
   return 0;
