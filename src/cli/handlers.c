@@ -74,6 +74,8 @@ static void print_order(int count, int order[], int mode) {
 
   attron(COLOR_PAIR(2) | A_BOLD);
   for (int i = 0; i < count; i++) {
+    if (order[i] == -1) break;
+
     mvprintw(6, 6 + i * 4, "%d", order[i]);
     if (i < count - 1) printw(" > ");
     // Буквенное представление.

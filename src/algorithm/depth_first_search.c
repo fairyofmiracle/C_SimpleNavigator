@@ -43,6 +43,9 @@ int* depth_first_search(const Graph* graph, int start_vertex) {
     return NULL;
   }
 
+  // Заполняем результат -1
+  for (int i = 0; i < size_graph; i++) result[i] = -1;
+
   Stack* s = stack_create();
   push_stack(s, start_vertex);
   int index = 0;

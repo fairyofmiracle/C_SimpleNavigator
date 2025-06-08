@@ -38,6 +38,9 @@ int* breadth_first_search(const Graph* graph, int start_vertex) {
     return NULL;
   }
 
+  // Заполняем результат -1
+  for (int i = 0; i < size; i++) result[i] = -1;
+
   Queue* q = queue_create();
   push_queue(q, start_vertex);
   visited[start_vertex] = 1;
