@@ -112,9 +112,11 @@ static void fill_dp(int size, int **path, int graph_matrix[size][size],
         // Обновляем стоимость для нового подмножества
         int newMask = mask | (1 << v);
         if (dp[mask][u] != INF && graph_matrix[u][v] != INF) {
-          dp[newMask][v] =
-              min(dp[newMask][v], dp[mask][u] + graph_matrix[u][v]);
-          path[newMask][v] = u;  // Запоминаем, что в v пришли из u
+          int sum = dp[mask][u] + graph_matrix[u][v];
+          if (sum < dp[newMask][v]) {
+            dp[newMask][v] = sum;
+            path[newMask][v] = u;
+          }
         }
       }
     }

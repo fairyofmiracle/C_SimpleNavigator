@@ -22,6 +22,27 @@
 #define STR_GRAPH_4 "4\n0 2 0 0\n2 0 3 1\n0 3 0 0\n0 1 0 0\n"
 
 // Проверка корректной работы алгоритма.
+START_TEST(test_graf_example) {
+  Graph* graph = load_graph_from_file(GRAF_EXAMPLE);
+  TSM_RESULT* res = solve_tsp_held_karp(graph);
+  ck_assert_ptr_nonnull(res);
+  ck_assert_ptr_nonnull(res->vertices);
+  ck_assert_int_eq((int)res->distance, RES_D_GRAF_EXAMPLE);
+
+  // Проверяем что сумма растояний вершин соответствует дистанции
+  int dist_sum = 0;
+  int size = get_size_graph(graph);
+  const int** matrix = get_matrix_graph(graph);
+  for (int i = 0; i < size; i++)
+    dist_sum += matrix[res->vertices[i]][res->vertices[i + 1]];
+  ck_assert_int_eq(dist_sum, RES_D_GRAF_EXAMPLE);
+
+  free_tsm_result(res);
+  free_graph(graph);
+}
+END_TEST
+
+// Проверка корректной работы алгоритма.
 START_TEST(test_normal_work_size_5) {
   int expected_vertices[SIZE_5 + 1] = RES_VERT_5;
   FILE* f = fopen(NAME_F, "w");
@@ -81,6 +102,7 @@ Suite* test_tsp_held_karp(void) {
   Suite* s = suite_create("\033[1;35mTsp_held_karp\033[0m");
   TCase* tc = tcase_create("TSP_held_karp");
 
+  tcase_add_test(tc, test_graf_example);
   tcase_add_test(tc, test_normal_work_size_5);
   tcase_add_test(tc, test_work_ring);
   tcase_add_test(tc, test_not_find_path);

@@ -37,13 +37,6 @@ void free_tsm_result(TSM_RESULT *result) {
 }
 
 /**
- * @brief Функция для нахождения минимума двух чисел.
- * @param a, b Сравниваемые числа.
- * @return Меньшее чилсо.
- */
-int min(int a, int b) { return (a < b) ? a : b; }
-
-/**
  * @brief Копирует матрицы с заменой нулевых значений на INF.
  *
  * @param size Количество вершин графа.
