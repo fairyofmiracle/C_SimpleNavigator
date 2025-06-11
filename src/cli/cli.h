@@ -36,6 +36,7 @@ int key_prompt(const char *prompt);
 void show_error(const char *message);
 int option_select(const char *prompt, int count_opt, const char **options);
 int get_file_path(char path_file[], char mode);
+bool confirm_large_graph_processing(int size);
 
 void handle_load_graph(Graph **graph);
 void handle_bfs_dfs(const Graph *graph, int mode);

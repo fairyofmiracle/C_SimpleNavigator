@@ -42,7 +42,7 @@ void menu_initializer(const char *path) {
     if (current_option == 0) handle_load_graph(&graph);
     /* Если файл не загружен доступна только опция загрузки файла.  */
     if (!graph && current_option != count_opt - 1 && current_option != 0) {
-      key_prompt("To get started, download the file.");
+      key_prompt("\nTo get started, download the file.");
       continue;
     }
     if (current_option == 1) handle_bfs_dfs(graph, MODE_BFS);

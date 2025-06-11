@@ -56,6 +56,10 @@ void handle_tsp_compare(const Graph* graph) {
                              solve_tsp_held_karp, solve_tsp_nearest_neighbor};
   int count_algorithms = sizeof(algorithms) / sizeof(algorithms[0]);
   RES_COMPARE results[count_algorithms];
+
+  int size = get_size_graph(graph);
+  if (!confirm_large_graph_processing(size)) return;
+
   int iterations = get_iterations();
 
   benchmark_tsp_algorithms(iterations, graph, algorithms, results,

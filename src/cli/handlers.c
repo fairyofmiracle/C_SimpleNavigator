@@ -281,6 +281,7 @@ void handle_mst(const Graph* graph) {
  */
 void handle_tsp(const Graph* graph) {
   TSM_RESULT* res = NULL;
+  int size = get_size_graph(graph);
   const char* prompt = "\nUse arrow keys to choose, enter to select\n\n";
   const char* options[] = {"0. Ant Colony Optimization",
                            "1. Held-Karp Algorithm", "2. Nearest Neighbor",
@@ -288,12 +289,16 @@ void handle_tsp(const Graph* graph) {
 
   int count_opt = sizeof(options) / sizeof(*options);
   int current_option = 0;
+
   /* Программа активна пока не будет выбран последний пункт меню (Exit).  */
   while (current_option != count_opt - 1) {
     current_option = option_select(prompt, count_opt, options);
 
     if (current_option == 0) res = solve_traveling_salesman_problem(graph);
-    if (current_option == 1) res = solve_tsp_held_karp(graph);
+    if (current_option == 1) {
+      if (!confirm_large_graph_processing(size)) continue;
+      res = solve_tsp_held_karp(graph);
+    }
     if (current_option == 2) res = solve_tsp_nearest_neighbor(graph);
     if (current_option == count_opt - 1) break;
 
@@ -302,7 +307,6 @@ void handle_tsp(const Graph* graph) {
       refresh();
       show_error("Couldn't get result");
     } else {
-      int size = get_size_graph(graph);
       print_res_tsm(size, res, options[current_option]);
       free_tsm_result(res);
       res = NULL;

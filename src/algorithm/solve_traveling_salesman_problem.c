@@ -47,12 +47,12 @@ static void free_ant_colony(Ant** ant_colony);
 static void reset_ants(int size, Ant** ants);
 static double** init_pheromone(int size, int graph_matrix[size][size]);
 static void free_pheromone(double** mat, int size);
-static int has_available_city(int size, int current_city,
+static int has_available_city(int size, int current_vertex,
                               int graph_matrix[size][size], const Ant* ant);
-static void get_probabilities(int size, int current_city,
+static void get_probabilities(int size, int current_vertex,
                               double probabilities[], double** pheromone,
                               int graph_matrix[size][size], const Ant* ant);
-static void chose_next_vertex(int size, int current_city,
+static void chose_next_vertex(int size, int current_vertex,
                               const double probabilities[],
                               int graph_matrix[size][size], Ant* ant);
 static void pheromone_process(int size, double** pheromone, Ant** ants,
@@ -134,18 +134,19 @@ static int main_loop(int size, int best_path[], double* best_distance,
 
       // Пока муравей не посетил все вершины.
       while (ant->path_length < size && !status) {
-        int current_city = ant->path[ant->path_length - 1];
+        int current_vertex = ant->path[ant->path_length - 1];
         double probabilities[size];
 
         // Если существуют непосещенные вуршины, но пути к ним нет.
-        if (!has_available_city(size, current_city, graph_matrix, ant)) {
+        if (!has_available_city(size, current_vertex, graph_matrix, ant)) {
           status = -1;
           break;
         }
 
-        get_probabilities(size, current_city, probabilities, pheromone,
+        get_probabilities(size, current_vertex, probabilities, pheromone,
                           graph_matrix, ant);
-        chose_next_vertex(size, current_city, probabilities, graph_matrix, ant);
+        chose_next_vertex(size, current_vertex, probabilities, graph_matrix,
+                          ant);
       }
 
       // Если существуют доступные вершины.
@@ -188,10 +189,10 @@ static void update_best_path(int size, double* best_distance, int best_path[],
 static void conect_last_first_vertex(int size, int graph_matrix[size][size],
                                      Ant* ant) {
   // Добавляем путь из последней вершины в первую.
-  int last_city = ant->path[size - 1];
-  int first_city = ant->path[0];
-  if (graph_matrix[last_city][first_city] != INF) {
-    ant->path_distance += graph_matrix[last_city][first_city];
+  int last_vertex = ant->path[size - 1];
+  int first_vertex = ant->path[0];
+  if (graph_matrix[last_vertex][first_vertex] != INF) {
+    ant->path_distance += graph_matrix[last_vertex][first_vertex];
   } else {
     // Если нет пути обратно, делаем путь недопустимым
     ant->path_distance = DBL_MAX;
@@ -306,29 +307,29 @@ static void reset_ants(int size, Ant** ants) {
     ants[i]->path_length = 0;
     ants[i]->path_distance = 0.0;
 
-    // Начинаем путь со случайного города
-    int start_city = rand() % size;
-    ants[i]->path[0] = start_city;
-    ants[i]->visited[start_city] = 1;
+    // Начинаем путь со случайной вершины
+    int start_vertex = rand() % size;
+    ants[i]->path[0] = start_vertex;
+    ants[i]->visited[start_vertex] = 1;
     ants[i]->path_length = 1;
   }
 }
 
 /**
- * @brief Проверяет существуют ли доступные города среди непосещенных из
- * текущего.
+ * @brief Проверяет существуют ли доступные вершины среди непосещенных из
+ * текущей.
  *
  * @param size Размер графа.
- * @param current_city Номер текущего города.
+ * @param current_vertex Номер текущей вершины.
  * @param graph_matrix Матрица смежности графа.
  * @param ant Указатель на муравья.
- * @return Число больше нуля если существуют доступные города, иначе 0.
+ * @return Число больше нуля если существуют доступные вершины, иначе 0.
  */
-static int has_available_city(int size, int current_city,
+static int has_available_city(int size, int current_vertex,
                               int graph_matrix[size][size], const Ant* ant) {
   int count = 0;
   for (int i = 0; i < size; i++) {
-    if (!ant->visited[i] && graph_matrix[current_city][i] != INF) {
+    if (!ant->visited[i] && graph_matrix[current_vertex][i] != INF) {
       count = 1;
       break;
     }
@@ -341,23 +342,23 @@ static int has_available_city(int size, int current_city,
  * @brief Вычисляет вероятность выбора слудующего ворода.
  *
  * @param size Размер графа.
- * @param current_city Номер текущего города.
- * @param probabilities Список вероятностей для каждого города.
+ * @param current_vertex Номер текущей вершины.
+ * @param probabilities Список вероятностей для каждой вершины.
  * @param pheromone Таблица феромонов.
  * @param graph_matrix Матрица смежности графа.
  * @param ant Указатель на муравья.
  */
-static void get_probabilities(int size, int current_city,
+static void get_probabilities(int size, int current_vertex,
                               double probabilities[], double** pheromone,
                               int graph_matrix[size][size], const Ant* ant) {
   double probability_sum = 0.0;
-  // Вычисляем вероятности перехода в каждый город
+  // Вычисляем вероятности перехода в каждую вершину.
   for (int i = 0; i < size; i++) {
-    if (ant->visited[i] || graph_matrix[current_city][i] == 0) {
+    if (ant->visited[i] || graph_matrix[current_vertex][i] == 0) {
       probabilities[i] = 0.0;
     } else {
-      probabilities[i] = pow(pheromone[current_city][i], ALPHA) *
-                         pow(1.0 / graph_matrix[current_city][i], BETA);
+      probabilities[i] = pow(pheromone[current_vertex][i], ALPHA) *
+                         pow(1.0 / graph_matrix[current_vertex][i], BETA);
       probability_sum += probabilities[i];
     }
   }
@@ -371,15 +372,15 @@ static void get_probabilities(int size, int current_city,
 }
 
 /**
- * @brief Выбирает следующий город для муровья.
+ * @brief Выбирает следующую вершину для муровья.
  *
  * @param size Размер графа.
- * @param current_city Номер текущего города.
- * @param probabilities Список вероятностей для каждого города.
+ * @param current_vertex Номер текущей вершины.
+ * @param probabilities Список вероятностей для каждой вершины.
  * @param graph_matrix Матрица смежности графа.
  * @param ant Указатель на муравья.
  */
-static void chose_next_vertex(int size, int current_city,
+static void chose_next_vertex(int size, int current_vertex,
                               const double probabilities[],
                               int graph_matrix[size][size], Ant* ant) {
   // Выбираем следующую вершину на основе вероятностей.
@@ -389,7 +390,8 @@ static void chose_next_vertex(int size, int current_city,
   int i;
   for (i = 0; i < size; i++) {
     sum += probabilities[i];
-    if (sum >= r && !ant->visited[i] && graph_matrix[current_city][i] != INF) {
+    if (sum >= r && !ant->visited[i] &&
+        graph_matrix[current_vertex][i] != INF) {
       next_vertex = i;
       break;
     }
@@ -399,7 +401,7 @@ static void chose_next_vertex(int size, int current_city,
   // доступную.
   if (i == size) {
     for (i = 0; i < size; i++) {
-      if (!ant->visited[i] && graph_matrix[current_city][i] != INF) {
+      if (!ant->visited[i] && graph_matrix[current_vertex][i] != INF) {
         next_vertex = i;
         break;
       }
@@ -409,7 +411,7 @@ static void chose_next_vertex(int size, int current_city,
   // Добавляем вершину в путь.
   ant->path[ant->path_length++] = next_vertex;
   ant->visited[next_vertex] = 1;
-  ant->path_distance += graph_matrix[current_city][next_vertex];
+  ant->path_distance += graph_matrix[current_vertex][next_vertex];
 }
 
 /**
@@ -434,18 +436,18 @@ static void pheromone_process(int size, double** pheromone, Ant** ants,
     double added_pheromone = Q / ant->path_distance;
 
     for (int i = 0; i < size - 1; i++) {
-      int city1 = ant->path[i];
-      int city2 = ant->path[i + 1];
-      if (graph_matrix[city1][city2] != INF) {
-        pheromone[city1][city2] += added_pheromone;
+      int vertex1 = ant->path[i];
+      int vertex2 = ant->path[i + 1];
+      if (graph_matrix[vertex1][vertex2] != INF) {
+        pheromone[vertex1][vertex2] += added_pheromone;
       }
     }
 
-    // Добавляем феромон на путь от последнего города к первому
-    int last_city = ant->path[size - 1];
-    int first_city = ant->path[0];
-    if (graph_matrix[last_city][first_city] != INF) {
-      pheromone[last_city][first_city] += added_pheromone;
+    // Добавляем феромон на путь от последней вершины к первой
+    int last_vertex = ant->path[size - 1];
+    int first_vertex = ant->path[0];
+    if (graph_matrix[last_vertex][first_vertex] != INF) {
+      pheromone[last_vertex][first_vertex] += added_pheromone;
     }
   }
 }

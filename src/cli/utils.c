@@ -69,3 +69,41 @@ int option_select(const char *prompt, int count_opt, const char **options) {
   }
   return current_option;
 }
+
+/**
+ * Выполняет запрос подтвердения выполнения для графов большого размера.
+ * Для алгоритма Хеда-Лакпа.
+ *
+ * @param size Размер графа.
+ * @return true при подтверждении, иначе false.
+ */
+bool confirm_large_graph_processing(int size) {
+  bool confirm = true;
+  if (size > 21) {
+    const char *message =
+        "Do you really want to continue? Enter \'y\' to confirm or any other "
+        "key "
+        "to cancel.";
+    clear();
+    refresh();
+    attron(COLOR_PAIR(3) | A_BOLD);
+    if (size == 22)
+      mvprintw(2, 4, "%s", "Graph size 22 requires 0.8g of memory");
+    if (size == 23)
+      mvprintw(2, 4, "%s", "Graph size 23 requires 1.9g of memory");
+    if (size == 24)
+      mvprintw(2, 4, "%s", "Graph size 24 requires 3.8g of memory");
+    if (size == 25)
+      mvprintw(2, 4, "%s", "Graph size 25 requires 7.5g of memory");
+
+    mvprintw(4, 4, "%s", message);
+    attroff(COLOR_PAIR(3) | A_BOLD);
+    char c = 0;
+    c = getch();
+    if (c != 'y') confirm = false;
+    clear();
+    refresh();
+  }
+
+  return confirm;
+}

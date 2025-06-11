@@ -42,7 +42,7 @@ TSM_RESULT *solve_tsp_held_karp(const Graph *graph) {
   TSM_RESULT *res = create_tsm_result(size);
   if (!res) return NULL;
 
-  // Общее количество подмножеств городов (2^n)
+  // Общее количество подмножеств вершин (2^n)
   const int totalSubsets = 1 << size;
   const int **matrix = get_matrix_graph(graph);
   int graph_matrix[size][size];
@@ -95,28 +95,27 @@ TSM_RESULT *solve_tsp_held_karp(const Graph *graph) {
 static void fill_dp(int size, int **path, int graph_matrix[size][size],
                     int **dp) {
   const int totalSubsets = 1 << size;
-  // Базовый случай: начало из города 0
+  // Базовый случай: начало из вершины 0
   dp[1][0] = 0;  // Стоимость маршрута 0
 
-  // Основной алгоритм: перебираем все возможные подмножества городов
+  // Основной алгоритм: перебираем все возможные подмножества вершин
   for (int mask = 1; mask < totalSubsets; mask++) {
     for (int u = 0; u < size; u++) {
-      // Проверяем, что город u присутствует в текущем подмножестве иначе
-      // пропустить итерацию.
-      if (!(mask & (1 << u))) continue;
+      // Проверяем, что вершина u присутствует в текущем подмножестве и для него
+      // посчитан путь, иначе пропустить итерацию.
+      if (!(mask & (1 << u)) || dp[mask][u] == INF) continue;
 
-      // Перебираем все города, которые еще не посещены
+      // Перебираем все вершины, которые еще не посещены
       for (int v = 0; v < size; v++) {
-        if (mask & (1 << v)) continue;  // Пропускаем уже посещенные
+        // Пропускаем уже посещенные вершины или в которые нет пути.
+        if (mask & (1 << v) || graph_matrix[u][v] == INF) continue;
 
         // Обновляем стоимость для нового подмножества
         int newMask = mask | (1 << v);
-        if (dp[mask][u] != INF && graph_matrix[u][v] != INF) {
-          int sum = dp[mask][u] + graph_matrix[u][v];
-          if (sum < dp[newMask][v]) {
-            dp[newMask][v] = sum;
-            path[newMask][v] = u;
-          }
+        int sum = dp[mask][u] + graph_matrix[u][v];
+        if (sum < dp[newMask][v]) {
+          dp[newMask][v] = sum;
+          path[newMask][v] = u;
         }
       }
     }
@@ -140,7 +139,7 @@ static int get_result(int size, int **path, int graph_matrix[size][size],
   int minCost = INF;
   int last_city = -1;
 
-  // Находим город с минимальной стоимостью возврата в начальную точку
+  // Находим вершину с минимальной стоимостью возврата в начальную точку
   for (int i = 1; i < size; i++) {
     if (dp[full_mask][i] != INF && graph_matrix[i][0] != INF) {
       int totalCost = dp[full_mask][i] + graph_matrix[i][0];
@@ -160,7 +159,7 @@ static int get_result(int size, int **path, int graph_matrix[size][size],
   int current_city = last_city;
   int route_length = size;
 
-  // Начинаем с конца (предпоследний город перед возвратом в 0)
+  // Начинаем с конца (предпоследняя вершина перед возвратом в 0)
   res->vertices[route_length--] = 0;  // Замыкаем цикл (возвращаемся в 0)
   res->vertices[route_length--] = current_city;
 
@@ -169,7 +168,7 @@ static int get_result(int size, int **path, int graph_matrix[size][size],
     int prev_city = path[current_mask][current_city];
     if (prev_city == -1) break;  // Достигли начала
 
-    current_mask &= ~(1 << current_city);  // Удаляем текущий город из маски
+    current_mask &= ~(1 << current_city);  // Удаляем текущую вершину из маски
     current_city = prev_city;
     res->vertices[route_length--] = current_city;
   }
